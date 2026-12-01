@@ -8,7 +8,7 @@
 | BX2616901 | 樊佳佳 | 数据准备与划分、独立评估、指标统计和实验分析。 |
 | SX2616071 | 杨余松 | 模型服务与 Docker 部署、CLI/Web 联调、演示与报告整合。 |
 
-公开代码仓库：待填写
+公开代码仓库：[specguard-agent](https://github.com/GinnneZhou/specguard-agent)
 
 ### 摘要
 
