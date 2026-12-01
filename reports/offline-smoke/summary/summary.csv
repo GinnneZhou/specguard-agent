@@ -1,0 +1,5 @@
+method,model,mode,dataset,evaluation,runs,tasks,evaluated,unevaluated,initial_success_rate,final_success_rate,paired_delta,paired_delta_ci_low,paired_delta_ci_high,repaired,regressed,mean_completion_tokens,token_observations,token_missing_or_incomplete,mean_duration_s,latency_observations
+feedback,replay-demo-NOT-A-MODEL,mock,demo,held_out_tests,2,2,2,0,0,0.5,0.5,0,1,1,0,15,2,0,0.05749474999999998,2
+gated,replay-demo-NOT-A-MODEL,mock,demo,held_out_tests,2,2,2,0,0,1,1,1,1,2,0,193.5,2,0,0.23825914650000002,2
+oneshot,replay-demo-NOT-A-MODEL,mock,demo,held_out_tests,2,2,2,0,0,0,0,0,0,0,0,11,2,0,0.03957172899999999,2
+unfiltered,replay-demo-NOT-A-MODEL,mock,demo,held_out_tests,2,2,2,0,0,1,1,1,1,2,0,132.5,2,0,0.587155292,2

@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "specguard-agent"
+version = "0.1.0"
+description = "Budget-aware test generation and feedback-driven Python coding agent"
+requires-python = ">=3.9"
+dependencies = []
+
+[project.scripts]
+specguard = "specguard.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["specguard*"]

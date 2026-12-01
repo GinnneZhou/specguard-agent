@@ -1,0 +1,2 @@
+{"task_id": "demo/add", "reference": "def add(a, b):\n    return a + b\n"}
+{"task_id": "demo/palindrome", "reference": "def is_palindrome(text):\n    value = ''.join(c for c in text.lower() if c.isalnum())\n    return value == value[::-1]\n"}

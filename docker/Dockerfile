@@ -1,0 +1,5 @@
+FROM python:3.11.11-slim-bookworm
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+WORKDIR /workspace
+USER 65534:65534
+CMD ["python", "--version"]

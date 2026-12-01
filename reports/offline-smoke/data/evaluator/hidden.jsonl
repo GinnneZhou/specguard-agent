@@ -1,0 +1,2 @@
+{"task_id": "demo/add", "hidden_tests": ["assert add(-2, 1) == -1", "assert add(0, 0) == 0", "assert add(0.5, 0.25) == 0.75"]}
+{"task_id": "demo/palindrome", "hidden_tests": ["assert is_palindrome('A man, a plan, a canal: Panama!') is True", "assert is_palindrome('hello') is False", "assert is_palindrome('') is True", "assert is_palindrome('0P') is False"]}

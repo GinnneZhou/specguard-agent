@@ -1,0 +1,45 @@
+test_demo_load_and_reject_mixed_input (test_data_eval.DatasetTests) ... ok
+test_doctest_extraction_does_not_execute (test_data_eval.DatasetTests) ... ok
+test_humaneval_all_164_prompt_unchanged_no_secret (test_data_eval.DatasetTests) ... ok
+test_mbpp_provenance_and_source_isolation (test_data_eval.DatasetTests) ... ok
+test_mbpp_separates_reference_and_heldout (test_data_eval.DatasetTests) ... ok
+test_official_mbpp_boundaries (test_data_eval.DatasetTests) ... ok
+test_docker_export_is_offline_and_does_not_mount_host_script_writable (test_data_eval.EvaluationTests) ... ok
+test_evalplus_requires_base_and_plus_and_matching_solution (test_data_eval.EvaluationTests) ... ok
+test_export_requires_real_complete_single_trajectories (test_data_eval.EvaluationTests) ... ok
+test_frozen_initial_final_and_posthoc_audit (test_data_eval.EvaluationTests) ... ok
+test_missing_and_infrastructure_are_not_failures (test_data_eval.EvaluationTests) ... ok
+test_empty_measurements_remain_null_and_exports_exist (test_data_eval.ReportTests) ... ok
+test_incomplete_token_accounting_excluded (test_data_eval.ReportTests) ... ok
+test_unmeasured_and_mock_never_pollute_real_rate (test_data_eval.ReportTests) ... ok
+test_api_failure_retains_initial_code_and_marks_accounting_unknown (test_engine.EngineTests) ... ok
+test_call_budget_counts_test_generation_and_review (test_engine.EngineTests) ... ok
+test_empty_tests_never_report_verified (test_engine.EngineTests) ... ok
+test_gate_does_not_reward_tests_that_agree_with_wrong_candidate (test_engine.EngineTests) ... ok
+test_initial_input_and_seed_identical_for_every_method (test_engine.EngineTests) ... ok
+test_json_parser_handles_fences_and_prose (test_engine.EngineTests) ... ok
+test_missing_or_duplicate_review_decisions_fail_closed (test_engine.EngineTests) ... ok
+test_output_budget_clamps_remaining_request (test_engine.EngineTests) ... ok
+test_public_passes_cannot_be_traded_for_more_generated_passes (test_engine.EngineTests) ... ok
+test_replay_is_explicitly_mock (test_engine.EngineTests) ... ok
+test_sandbox_failure_stops_without_spending_repair_calls (test_engine.EngineTests) ... ok
+test_static_gate_rejects_vacuous_dynamic_and_indirect_oracles (test_engine.EngineTests) ... ok
+test_unfiltered_control_keeps_structurally_bad_tests (test_engine.EngineTests) ... ok
+test_unknown_execution_status_also_stops (test_engine.EngineTests) ... ok
+test_missing_real_usage_is_rejected (test_engine.HTTPBackendTests) ... ok
+test_real_usage_is_preserved (test_engine.HTTPBackendTests) ... ok
+test_resume_retries_service_failure_without_duplicate_tasks (test_sandbox_cli.ResumeTests) ... [1/1] gated demo/add
+Stopped after an error; inspect the recorded trace. No further tasks were run.
+[1/1] gated demo/add
+Saved frozen trajectories to /var/folders/d3/4jg5660j16n6ll4rdlp9qq1w0000gn/T/tmphi5ji22g/run/results.jsonl
+Run held-out evaluation separately; public test passes are not benchmark success.
+ok
+test_docker_has_required_isolation (test_sandbox_cli.RunnerTests) ... ok
+test_fixture_requires_explicit_optin (test_sandbox_cli.RunnerTests) ... ok
+test_fixture_success_failure_exit_and_timeout (test_sandbox_cli.RunnerTests) ... ok
+test_output_is_bounded (test_sandbox_cli.RunnerTests) ... ok
+
+----------------------------------------------------------------------
+Ran 35 tests in 0.374s
+
+OK

@@ -1,0 +1,13 @@
+{
+  "model": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "base_url": "http://127.0.0.1:8000/v1",
+  "temperature": 0.2,
+  "seed": 42,
+  "max_repairs": 3,
+  "max_calls": 8,
+  "max_output_tokens": 8192,
+  "per_call_tokens": 1536,
+  "max_generated_tests": 6,
+  "sandbox_image": "specguard-sandbox:py311",
+  "sandbox_timeout": 10
+}

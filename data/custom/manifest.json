@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "dataset": "specguard12",
+  "version": "1.0.0",
+  "split": "test",
+  "synthetic": true,
+  "authorship": "project-authored",
+  "language": "zh-CN",
+  "created_at": "2026-11-11T07:08:28.041408+00:00",
+  "tasks": 12,
+  "public_test_programs": 24,
+  "hidden_test_programs": 48,
+  "tasks_with_public_tests": 12,
+  "public_file": "tasks.jsonl",
+  "evaluator_only": "evaluator/",
+  "sha256": {
+    "tasks.jsonl": "2f547d1308b83bf00518f5650657c0faf998f133db7573d4dd352b5dfd029f33",
+    "evaluator/hidden.jsonl": "4cd8ce46bfdae8de1422bf5ad97859c41c9af8c1043cc621f2465f17a9e19ade",
+    "evaluator/references.jsonl": "b4cb941cbaf3e3716238e78216f45daa9e3229aea2767f0183746022debf9ff9"
+  },
+  "intended_use": "Frozen custom test set; tune on MBPP development data instead",
+  "model_evaluation_status": "not_run",
+  "contamination_status": "not_audited_no_cleanliness_claim",
+  "validation_scope": "Project-authored reference implementations only"
+}

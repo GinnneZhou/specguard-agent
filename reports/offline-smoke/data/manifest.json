@@ -1,0 +1,12 @@
+{
+  "dataset": "demo",
+  "purpose": "SMOKE TEST ONLY; not benchmark evidence",
+  "prepared_at": "2026-11-11T07:02:25.954428+00:00",
+  "tasks": 2,
+  "public_file": "tasks.jsonl",
+  "tasks_with_public_tests": 2,
+  "tasks_without_public_tests": 0,
+  "evaluator_only": "evaluator/",
+  "schema_version": 1,
+  "public_sha256": "38217971c2d7ba2e0a83cd039762ae84c23ee31960705e5ce303a283cd7c7191"
+}

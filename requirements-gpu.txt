@@ -1,0 +1,3 @@
+# Starter versions, CUDA/driver compatibility must be verified on the actual GPU host.
+# Save pip freeze and nvidia-smi with each real run. Core and replay need no dependencies.
+vllm==0.8.5.post1

@@ -1,0 +1,523 @@
+{
+  "validated_at": "2026-11-11T07:08:28.041408+00:00",
+  "validation_type": "reference_implementation_only",
+  "model_evaluation_status": "not_run",
+  "python": "3.9.6 (default, Aug 25 2026, 21:26:21) \n[Clang 21.0.0 (clang-2100.3.34.2)]",
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "tasks": 12,
+  "test_programs": 72,
+  "assertions": 87,
+  "passed_test_programs": 72,
+  "failed_test_programs": 0,
+  "sha256": {
+    "tasks.jsonl": "2f547d1308b83bf00518f5650657c0faf998f133db7573d4dd352b5dfd029f33",
+    "evaluator/hidden.jsonl": "4cd8ce46bfdae8de1422bf5ad97859c41c9af8c1043cc621f2465f17a9e19ade",
+    "evaluator/references.jsonl": "b4cb941cbaf3e3716238e78216f45daa9e3229aea2767f0183746022debf9ff9"
+  },
+  "results": [
+    {
+      "task_id": "SpecGuard12/normalize_whitespace",
+      "suite": "public",
+      "index": 0,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/normalize_whitespace",
+      "suite": "public",
+      "index": 1,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/normalize_whitespace",
+      "suite": "hidden",
+      "index": 0,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/normalize_whitespace",
+      "suite": "hidden",
+      "index": 1,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/normalize_whitespace",
+      "suite": "hidden",
+      "index": 2,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/normalize_whitespace",
+      "suite": "hidden",
+      "index": 3,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/stable_unique",
+      "suite": "public",
+      "index": 0,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/stable_unique",
+      "suite": "public",
+      "index": 1,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/stable_unique",
+      "suite": "hidden",
+      "index": 0,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/stable_unique",
+      "suite": "hidden",
+      "index": 1,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/stable_unique",
+      "suite": "hidden",
+      "index": 2,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/stable_unique",
+      "suite": "hidden",
+      "index": 3,
+      "passed": true,
+      "assertions": 3
+    },
+    {
+      "task_id": "SpecGuard12/merge_counts",
+      "suite": "public",
+      "index": 0,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/merge_counts",
+      "suite": "public",
+      "index": 1,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/merge_counts",
+      "suite": "hidden",
+      "index": 0,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/merge_counts",
+      "suite": "hidden",
+      "index": 1,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/merge_counts",
+      "suite": "hidden",
+      "index": 2,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/merge_counts",
+      "suite": "hidden",
+      "index": 3,
+      "passed": true,
+      "assertions": 4
+    },
+    {
+      "task_id": "SpecGuard12/rotate_right",
+      "suite": "public",
+      "index": 0,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/rotate_right",
+      "suite": "public",
+      "index": 1,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/rotate_right",
+      "suite": "hidden",
+      "index": 0,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/rotate_right",
+      "suite": "hidden",
+      "index": 1,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/rotate_right",
+      "suite": "hidden",
+      "index": 2,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/rotate_right",
+      "suite": "hidden",
+      "index": 3,
+      "passed": true,
+      "assertions": 3
+    },
+    {
+      "task_id": "SpecGuard12/chunked",
+      "suite": "public",
+      "index": 0,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/chunked",
+      "suite": "public",
+      "index": 1,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/chunked",
+      "suite": "hidden",
+      "index": 0,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/chunked",
+      "suite": "hidden",
+      "index": 1,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/chunked",
+      "suite": "hidden",
+      "index": 2,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/chunked",
+      "suite": "hidden",
+      "index": 3,
+      "passed": true,
+      "assertions": 3
+    },
+    {
+      "task_id": "SpecGuard12/is_anagram",
+      "suite": "public",
+      "index": 0,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/is_anagram",
+      "suite": "public",
+      "index": 1,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/is_anagram",
+      "suite": "hidden",
+      "index": 0,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/is_anagram",
+      "suite": "hidden",
+      "index": 1,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/is_anagram",
+      "suite": "hidden",
+      "index": 2,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/is_anagram",
+      "suite": "hidden",
+      "index": 3,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/longest_common_prefix",
+      "suite": "public",
+      "index": 0,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/longest_common_prefix",
+      "suite": "public",
+      "index": 1,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/longest_common_prefix",
+      "suite": "hidden",
+      "index": 0,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/longest_common_prefix",
+      "suite": "hidden",
+      "index": 1,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/longest_common_prefix",
+      "suite": "hidden",
+      "index": 2,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/longest_common_prefix",
+      "suite": "hidden",
+      "index": 3,
+      "passed": true,
+      "assertions": 2
+    },
+    {
+      "task_id": "SpecGuard12/flatten_once",
+      "suite": "public",
+      "index": 0,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/flatten_once",
+      "suite": "public",
+      "index": 1,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/flatten_once",
+      "suite": "hidden",
+      "index": 0,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/flatten_once",
+      "suite": "hidden",
+      "index": 1,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/flatten_once",
+      "suite": "hidden",
+      "index": 2,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/flatten_once",
+      "suite": "hidden",
+      "index": 3,
+      "passed": true,
+      "assertions": 3
+    },
+    {
+      "task_id": "SpecGuard12/balanced_brackets",
+      "suite": "public",
+      "index": 0,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/balanced_brackets",
+      "suite": "public",
+      "index": 1,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/balanced_brackets",
+      "suite": "hidden",
+      "index": 0,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/balanced_brackets",
+      "suite": "hidden",
+      "index": 1,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/balanced_brackets",
+      "suite": "hidden",
+      "index": 2,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/balanced_brackets",
+      "suite": "hidden",
+      "index": 3,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/run_length_encode",
+      "suite": "public",
+      "index": 0,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/run_length_encode",
+      "suite": "public",
+      "index": 1,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/run_length_encode",
+      "suite": "hidden",
+      "index": 0,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/run_length_encode",
+      "suite": "hidden",
+      "index": 1,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/run_length_encode",
+      "suite": "hidden",
+      "index": 2,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/run_length_encode",
+      "suite": "hidden",
+      "index": 3,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/safe_mean",
+      "suite": "public",
+      "index": 0,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/safe_mean",
+      "suite": "public",
+      "index": 1,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/safe_mean",
+      "suite": "hidden",
+      "index": 0,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/safe_mean",
+      "suite": "hidden",
+      "index": 1,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/safe_mean",
+      "suite": "hidden",
+      "index": 2,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/safe_mean",
+      "suite": "hidden",
+      "index": 3,
+      "passed": true,
+      "assertions": 2
+    },
+    {
+      "task_id": "SpecGuard12/group_by_length",
+      "suite": "public",
+      "index": 0,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/group_by_length",
+      "suite": "public",
+      "index": 1,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/group_by_length",
+      "suite": "hidden",
+      "index": 0,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/group_by_length",
+      "suite": "hidden",
+      "index": 1,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/group_by_length",
+      "suite": "hidden",
+      "index": 2,
+      "passed": true,
+      "assertions": 1
+    },
+    {
+      "task_id": "SpecGuard12/group_by_length",
+      "suite": "hidden",
+      "index": 3,
+      "passed": true,
+      "assertions": 3
+    }
+  ]
+}
