@@ -104,7 +104,7 @@ python -m specguard evaluate --results runs/custom/gated-seed42/results.jsonl --
 |---|---|---|
 | 单元测试 | 35 项通过，0 失败、0 错误、0 跳过 | [测试日志](reports/unit-tests.txt) |
 | 离线 CLI 与事后评估 | 四种策略 × 两个内置任务，共 8 条 replay 轨迹 | [结果数据](reports/offline-smoke/summary/summary.csv) |
-| Web 交互 | 加法和回文案例已在浏览器运行，控制台无错误 | [加法截图](docs/assets/demo-add.jpg)、[回文截图](docs/assets/demo-palindrome.jpg) |
+| Web 交互 | 加法和回文案例已在浏览器运行，控制台无错误 | [加法截图](submissions/SX2624010-assets/demo-add.jpg)、[回文截图](submissions/SX2624010-assets/demo-palindrome.jpg) |
 | MBPP 数据准备 | 下载官方 974 条，抽取 validation 90 条 | [manifest](reports/mbpp-dev-manifest.json) |
 | 真实模型、GPU、Docker 集成 | 未运行 | 无真实模型性能结论 |
 
@@ -117,7 +117,7 @@ specguard/       Agent、HTTP后端、沙箱、CLI、Web、数据与统计
 configs/         单卡24GB起始参数
 scripts/         数据准备、模型启动、实验矩阵、EvalPlus、汇总
 tests/           预算、防泄漏、回退、故障恢复和评估检查
-docs/            Markdown 课程报告与插图
+submissions/     待提交的 Markdown 课程报告与插图
 reports/         测试日志、数据清单和离线评估记录
 data/            自定义任务与数据；下载后的data/prepared默认不进Git
 runs/            每题原始轨迹与评估；默认不进Git
@@ -127,7 +127,7 @@ runs/            每题原始轨迹与评估；默认不进Git
 
 成员：周金毅（SX2624010）、樊佳佳（BX2616901）、杨余松（SX2616071）。
 
-[项目报告](docs/SX2624010-周金毅-05-Software-Engineering.md)以 Markdown 维护，截图和图表位于 `docs/assets/`。
+[项目报告](submissions/SX2624010-周金毅-05-Software-Engineering.md)以 Markdown 维护，截图和图表位于 `submissions/SX2624010-assets/`。
 
 ## 参考
 

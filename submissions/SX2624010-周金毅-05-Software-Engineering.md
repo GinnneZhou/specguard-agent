@@ -109,7 +109,7 @@ SpecGuard-12 用于自定义任务评估。目前完成了参考实现与测试�
 | unfiltered | 2 | 0 | 2 | 8 |
 | gated | 2 | 0 | 2 | 8 |
 
-![离线流程回放最终成功数；每策略 2 个内置任务](assets/success.svg)
+![离线流程回放最终成功数；每策略 2 个内置任务](SX2624010-assets/success.svg)
 
 ### 3.1 流程检查
 
@@ -131,13 +131,13 @@ mock 的 token 为模拟计数，时延主要来自本地进程启动。真实�
 
 需求：add(a, b) 返回两数之和。初始代码 return a - b，公开测试 add(2, 3) == 5 失败。门控接受正确加法断言，拒绝 add(2, 3) == -1 及 assert True。预设修复变为 return a + b，最终通过 3 条隐藏用例。
 
-![案例 A：加法任务的本地演示界面，replay](assets/demo-add.jpg)
+![案例 A：加法任务的本地演示界面，replay](SX2624010-assets/demo-add.jpg)
 
 ### 案例 B：公开示例通过，但边界需求遗漏
 
 需求：忽略大小写和非字母数字后判断回文。初始代码直接比较字符串与逆序，能通过 level。生成测试加入 Panama 句子，修复实现先清洗并小写再比较；错误测试 is_palindrome('Ab') == True 被拒绝。最终通过 4 条隐藏用例。
 
-![案例 B：回文任务的本地演示界面，replay](assets/demo-palindrome.jpg)
+![案例 B：回文任务的本地演示界面，replay](SX2624010-assets/demo-palindrome.jpg)
 
 ## 5. 复现与讨论
 
