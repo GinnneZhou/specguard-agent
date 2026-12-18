@@ -1,6 +1,6 @@
 # SpecGuard：规格约束测试与反馈修复助手
 
-**方向 05：智能软件工程 · v0.1 工程实现与离线验证报告**
+**方向 05：智能软件工程 · v0.2 工程实现与 MBPP 断言对照实验**
 
 | 学号 | 姓名 | 工作安排 |
 |---|---|---|
@@ -14,7 +14,7 @@
 
 本项目实现了一个 Python 函数开发助手，支持根据需求生成代码、自动编写测试，并依据执行反馈修复代码。研究关注生成测试中的错误断言：在统一推理预算下，增加规格审查是否能够减少误修并提高最终正确率。
 
-系统提供 CLI 和 Web 界面，实现了四种对照策略、预算计数、执行隔离接口及独立评估。本阶段通过预设响应的 replay 模式验证生成、测试、修复和评估流程；真实模型、GPU 和完整基准实验尚未开展。
+我们先用加法和回文两个预设案例验证了代码生成与修复流程。本次从 MBPP 验证集取出 90 条公开断言，单独考察测试审查的第一步。静态检查接受了其中 88 条。对这 88 条断言逐一修改期望值，检查器仍全部接受。把断言改成函数调用与自身比较后，检查器全部拒绝。第 3.3 节给出了对照方法、拒绝原因和复现代码。模型评审和修复效果尚待实测。
 
 ### 已实现功能
 
@@ -68,7 +68,7 @@
 | 数据 | 使用方式 | 当前状态 |
 |---|---|---|
 | 内置演示（中文界面） | 加法、回文两个任务；公开测试与隐藏评估分离 | 已跑 8 条策略轨迹 |
-| MBPP train / validation | ID 601-974 开发；511-600 配置选择；记录下载哈希 | 已准备 90 条验证任务；真实实验待跑 |
+| MBPP train / validation | ID 601–974 开发，511–600 用于验证 | 已检查 90 条公开断言，模型实验待跑 |
 | HumanEval+ | 完整 164 个任务作为冻结最终测试；保留英文原提示 | 导出与评估工具已实现，待跑 |
 | SpecGuard-12 | 12 个中文自定义函数任务；与 HumanEval 分开报告 | 模型结果待跑 |
 
@@ -96,9 +96,9 @@ SpecGuard-12 用于自定义任务评估。目前完成了参考实现与测试�
 
 数据来源：[MBPP](https://github.com/google-research/google-research/tree/master/mbpp)、[EvalPlus](https://github.com/evalplus/evalplus)；模型：[Qwen2.5-Coder-7B-Instruct](https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct)。
 
-## 3. 离线验证结果
+## 3. 离线回放与 MBPP 断言对照实验
 
-本节使用 deterministic replay / mock，模型标识为 replay-demo-NOT-A-MODEL。响应由内置样例预设，以下结果用于验证程序流程。
+第 3.1、3.2 节使用预设响应（`replay-demo-NOT-A-MODEL`）验证程序流程。第 3.3 节直接调用项目的静态检查函数，使用 MBPP 公开样例，未调用模型。
 
 验证数据保存在 reports/offline-smoke/evaluated.jsonl。每种策略运行两个内置任务，共 8 条已评估轨迹；35 项单元测试全部通过。环境与检查记录见 reports/validation.json。
 
@@ -109,7 +109,7 @@ SpecGuard-12 用于自定义任务评估。目前完成了参考实现与测试�
 | unfiltered | 2 | 0 | 2 | 8 |
 | gated | 2 | 0 | 2 | 8 |
 
-![离线流程回放最终成功数；每策略 2 个内置任务](SX2624010-assets/success.svg)
+![离线流程回放最终成功数，每策略 2 个内置任务](SX2624010-assets/success.svg)
 
 ### 3.1 流程检查
 
@@ -122,6 +122,69 @@ SpecGuard-12 用于自定义任务评估。目前完成了参考实现与测试�
 本次两个任务的响应和修复路径均由样例预设。unfiltered 与 gated 最终成功数相同；这组数据仅反映离线流程的执行情况，方法间的性能差异仍需真实模型实验检验。
 
 mock 的 token 为模拟计数，时延主要来自本地进程启动。真实模型的 token 消耗、推理延迟和 GPU 显存尚未测量。
+
+### 3.3 MBPP 公开断言对照实验
+
+如果一条测试写对了函数名和参数，却写错了期望值，静态检查能发现吗？以 MBPP/511 为例，公开样例要求 `find_Min_Sum(12)` 返回 `7`。把 `7` 改成 `8`，两条断言的语法结构相同，检查器都接受。再把右侧换成 `find_Min_Sum(12)`，检查器会拒绝这条自比较断言。
+
+我们从 MBPP validation 的 90 道题（ID 511–600）各取第一条公开测试，直接调用 `static_test_check`。对通过检查的样例，各构造两个变体，保持左侧函数和参数不变。两组变体使用相同的题目，避免把原本就无法解析的样例算作成功拦截。整个过程只解析断言，不运行题目代码，也不读取隐藏测试或参考实现。
+
+| 输入 | 样本数 | 通过静态检查 | 被拒绝 | 通过比例 |
+|---|---:|---:|---:|---:|
+| 原始公开断言 | 90 | 88 | 2 | 97.8% |
+| 将期望值换成同类型的不同值 | 88 | 88 | 0 | 100.0% |
+| 将期望值换成左侧函数调用 | 88 | 0 | 88 | 0.0% |
+
+两条被拒的原始断言分别是 MBPP/533 和 MBPP/596。前者用类型对象 `int` 作参数，后者用 `sys.getsizeof(...)` 计算期望值，均超出了当前只允许字面量的规则。这里用公开样例衡量规则能覆盖的写法。实际运行时，系统只对新生成的测试应用这条规则，原有公开测试仍会执行。
+
+静态检查可以排除这批自比较断言，但无法分辨同样写法下的两个不同答案。下一步会在相同题目和预算下比较 `unfiltered` 与 `gated`，分别统计被接受的测试与参考实现的一致率、修复前后隐藏测试的通过情况和额外调用成本。表中的比例只反映断言通过静态检查的情况，不能据此推断模型解题成功率或误修率。
+
+<details>
+<summary>复现 266 次静态检查（Python 3.9.6）</summary>
+
+使用 [SpecGuard c396a55](https://github.com/GinnneZhou/specguard-agent/tree/c396a556a3ae9e141d80fb6189f4bc89780d3e81) 的项目根目录。以下命令准备验证集，并检查公开输入与[数据清单](https://github.com/GinnneZhou/specguard-agent/blob/c396a556a3ae9e141d80fb6189f4bc89780d3e81/reports/mbpp-dev-manifest.json)中的哈希是否一致。
+
+```bash
+python3 scripts/prepare_data.py mbpp --split validation --output data/prepared/mbpp-dev
+python3 - <<'PY'
+import ast, hashlib, json
+from collections import Counter
+from pathlib import Path
+from specguard.datasets import load_tasks
+from specguard.engine import static_test_check
+
+path = Path("data/prepared/mbpp-dev/tasks.jsonl")
+manifest = json.loads(Path("reports/mbpp-dev-manifest.json").read_text())
+assert hashlib.sha256(path.read_bytes()).hexdigest() == manifest["public_sha256"]
+original, changed, repeated = Counter(), Counter(), Counter()
+for task in load_tasks(path):
+    test, = task.public_tests
+    ok, reason = static_test_check(test, task.entry_point)
+    original[reason] += 1
+    if not ok:
+        print(task.task_id, reason)
+        continue
+    expr = ast.parse(test).body[0].test
+    call = ast.unparse(expr.left)
+    value = ast.literal_eval(expr.comparators[0])
+    if type(value) is bool:
+        other = not value
+    elif type(value) in (int, float):
+        other = value + 1
+    elif type(value) is str:
+        other = value + "!"
+    elif type(value) is dict:
+        other = {} if value else {"x": 1}
+    else:  # list or tuple
+        other = value + type(value)([0])
+    assert type(other) is type(value) and other != value
+    changed[static_test_check(f"assert {call} == {other!r}", task.entry_point)[1]] += 1
+    repeated[static_test_check(f"assert {call} == {call}", task.entry_point)[1]] += 1
+print(original, changed, repeated)
+PY
+```
+
+</details>
 
 ## 4. 演示案例
 
@@ -153,13 +216,11 @@ python3 -m specguard web --backend replay
 
 ### 5.2 后续实验
 
-下一步在 24GB GPU 上验证模型服务与 Docker 执行器，使用少量 MBPP 任务测量资源开销，再开展四条件开发实验。配置冻结后运行完整 HumanEval+，比较最终成功率、误修率、救回率与成本，并分析成功修复、错误测试和回退案例。
+计划先在 24GB GPU 上用 MBPP/511–515 检查模型服务、Docker 执行和资源开销。确认运行正常后，固定种子 42，在验证集 90 题上运行四种策略，每组单独保存并评估。前 5 题的试运行记录不重复计入汇总。配置冻结后再运行完整 HumanEval+。
 
 ### 5.3 局限与讨论
 
 规格评审仍是模型判断，可能与代码生成共享错误；静态门控限制测试表达形式，可能拒绝有用复杂测试。公开代码基准可能被基础模型训练见过，函数级任务也不能代表真实仓库维护。参考实现审计不是完备正确性证明。当前没有真实 GPU 结果，不能回答研究假设是否成立。
-
-本阶段完成了系统实现、评估接口和离线演示。后续实验将检验规格门控对错误测试及误修的影响，以及审查开销与修复收益之间的关系。
 
 ### 参考资料
 

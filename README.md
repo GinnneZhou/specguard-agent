@@ -2,7 +2,7 @@
 
 SpecGuard 是一个 Python 函数开发助手，支持代码生成、测试生成、规格审查、隔离执行和反馈修复。项目比较四种策略，研究在相同推理预算上限下，测试审查对误修率和最终代码正确率的影响。
 
-当前版本为 v0.1。CLI、Web 和离线 replay 流程已验证，真实模型与 GPU 实验尚未开展。
+本次课程报告（v0.2）新增了 [MBPP 公开断言对照实验](#mbpp-公开断言对照实验)。CLI、Web 和离线 replay 流程已验证，真实模型与 GPU 实验尚未开展。
 
 ## 快速开始
 
@@ -15,6 +15,22 @@ python -m specguard web --backend replay --port 7860
 ```
 
 打开 <http://127.0.0.1:7860>，选择“加法函数”或“回文判断”，查看初始代码、测试审查和修复结果。`replay` 使用预设响应和模拟 token 计数，无需模型服务。每次 smoke 使用新的输出目录。
+
+## MBPP 公开断言对照实验
+
+在 MBPP 验证集的 90 道题中，每题取第一条公开断言。`static_test_check` 接受了 88 条，拒绝了两条：MBPP/533 将类型对象 `int` 作为参数，MBPP/596 用 `sys.getsizeof(...)` 计算期望值。
+
+对通过检查的 88 条断言，保持函数调用和参数不变，只改等号右侧。换成同类型的另一个值时，88 条仍全部通过；换成左侧函数调用时，88 条全部被拒绝。例如，`find_Min_Sum(12) == 7` 和 `find_Min_Sum(12) == 8` 都符合结构要求。要判断哪一个答案符合题意，还需要核对需求。
+
+复现报告第 3.3 节的 266 次检查只需 Python 3.9+。已有验证集时可跳过第一行。最后一行用来和仓库中的结果比对，一致时没有输出。
+
+```bash
+python3 scripts/prepare_data.py mbpp --split validation --output data/prepared/mbpp-dev
+python3 scripts/audit_mbpp_assertions.py
+cmp runs/mbpp-assertion-audit.json reports/mbpp-assertion-audit.json
+```
+
+[实验脚本](scripts/audit_mbpp_assertions.py)先对照[数据清单](reports/mbpp-dev-manifest.json)校验公开输入的 SHA256，再解析断言，无需运行题目代码或调用模型。[逐题结果](reports/mbpp-assertion-audit.json)记录了各组计数和每条断言的检查结果。
 
 ## 模型运行
 
@@ -115,9 +131,9 @@ replay 的模拟 token 和本机执行时间用于工程检查。真实模型代
 ```text
 specguard/       Agent、HTTP后端、沙箱、CLI、Web、数据与统计
 configs/         单卡24GB起始参数
-scripts/         数据准备、模型启动、实验矩阵、EvalPlus、汇总
+scripts/         数据准备、断言检查、模型启动、实验矩阵、EvalPlus、汇总
 tests/           预算、防泄漏、回退、故障恢复和评估检查
-submissions/     待提交的 Markdown 课程报告与插图
+submissions/     Markdown 课程报告与插图
 reports/         测试日志、数据清单和离线评估记录
 data/            自定义任务与数据；下载后的data/prepared默认不进Git
 runs/            每题原始轨迹与评估；默认不进Git
@@ -127,7 +143,7 @@ runs/            每题原始轨迹与评估；默认不进Git
 
 成员：周金毅（SX2624010）、樊佳佳（BX2616901）、杨余松（SX2616071）。
 
-[项目报告](submissions/SX2624010-周金毅-05-Software-Engineering.md)以 Markdown 维护，截图和图表位于 `submissions/SX2624010-assets/`。
+[项目报告](submissions/SX2624010-周金毅-05-Software-Engineering.md)与插图保存在 `submissions/`。每次提交课程 PR 时，先将对应的代码、复现实验所需的脚本、结果和报告同步到本仓库的 `main`，再从课程仓库的 `main` 新建分支，提交同一版报告和插图。
 
 ## 参考
 
