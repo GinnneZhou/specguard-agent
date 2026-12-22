@@ -2,7 +2,7 @@
 
 SpecGuard 是一个 Python 函数开发助手，支持代码生成、测试生成、规格审查、隔离执行和反馈修复。项目比较四种策略，研究在相同推理预算上限下，测试审查对误修率和最终代码正确率的影响。
 
-本次课程报告（v0.2）新增了 [MBPP 公开断言对照实验](#mbpp-公开断言对照实验)。CLI、Web 和离线 replay 流程已验证，真实模型与 GPU 实验尚未开展。
+v0.3 在模型评审前增加了[公开样例冲突检查](#mbpp-公开断言对照实验)，并用 Qwen2.5-0.5B 测量交换答案顺序对判断的影响。7B 模型的代码生成与修复实验尚未开展。
 
 ## 快速开始
 
@@ -18,19 +18,44 @@ python -m specguard web --backend replay --port 7860
 
 ## MBPP 公开断言对照实验
 
-在 MBPP 验证集的 90 道题中，每题取第一条公开断言。`static_test_check` 接受了 88 条，拒绝了两条：MBPP/533 将类型对象 `int` 作为参数，MBPP/596 用 `sys.getsizeof(...)` 计算期望值。
+以 MBPP/511 为例，公开样例是 `assert find_Min_Sum(12) == 7`。生成测试把 `7` 写成 `8` 时，单看语法，这两条断言都合法。现在 `gated` 会先比对函数调用的语法树。如果与公开样例的调用相同，期望值却不相等，就记录 `public_expected_conflict`，跳过这条测试的模型评审和执行。其余通过静态检查的测试仍需评审。
 
-对通过检查的 88 条断言，保持函数调用和参数不变，只改等号右侧。换成同类型的另一个值时，88 条仍全部通过；换成左侧函数调用时，88 条全部被拒绝。例如，`find_Min_Sum(12) == 7` 和 `find_Min_Sum(12) == 8` 都符合结构要求。要判断哪一个答案符合题意，还需要核对需求。
+在 MBPP 验证集各题的第一条公开测试上比较两种规则：
 
-复现报告第 3.3 节的 266 次检查只需 Python 3.9+。已有验证集时可跳过第一行。最后一行用来和仓库中的结果比对，一致时没有输出。
+| 输入 | 仅检查结构：通过数 | 加入公开样例检查：通过数 |
+|---|---:|---:|
+| 原始断言 | 88/90 | 88/90 |
+| 保留调用，改成同类型的不同期望值 | 88/88 | 0/88 |
+| 把结果与函数调用自身比较 | 0/88 | 0/88 |
+
+MBPP/533 使用类型对象作参数，MBPP/596 使用计算表达式作期望值，均不符合字面量要求。只对其余 88 题构造变体。新规则只处理同一调用的冲突，例如不能据此推算 `find_Min_Sum(13)` 的正确结果。
+
+[复现脚本](scripts/audit_mbpp_assertions.py)会核对[公开输入的 SHA256](reports/mbpp-dev-manifest.json)。已有数据时跳过第一行。两次运行分别对应[结构检查](reports/mbpp-assertion-audit.json)和[公开样例检查](reports/mbpp-public-audit.json)，每次 266 条，不调用模型或执行题目代码。
 
 ```bash
 python3 scripts/prepare_data.py mbpp --split validation --output data/prepared/mbpp-dev
 python3 scripts/audit_mbpp_assertions.py
+python3 scripts/audit_mbpp_assertions.py --check-public
 cmp runs/mbpp-assertion-audit.json reports/mbpp-assertion-audit.json
+cmp runs/mbpp-public-audit.json reports/mbpp-public-audit.json
 ```
 
-[实验脚本](scripts/audit_mbpp_assertions.py)先对照[数据清单](reports/mbpp-dev-manifest.json)校验公开输入的 SHA256，再解析断言，无需运行题目代码或调用模型。[逐题结果](reports/mbpp-assertion-audit.json)记录了各组计数和每条断言的检查结果。
+### 交换选项后，模型还选同一个值吗？
+
+在同一批 88 道题上，用 [Qwen2.5-0.5B 基座模型](https://huggingface.co/Qwen/Qwen2.5-0.5B)对原值和改动值做二选一，每题交换一次选项顺序。只给需求时选中原值 88/176 次，附上公开样例后为 89/176 次。两组均有 85/88 题始终选 A，只有 1/88 题在两种顺序下都选对。这个实验测量特定提示下的选项偏好，未运行 7B 编程助手或评估代码修复成功率。
+
+![按题比较交换顺序前后的分数差](submissions/SX2624010-assets/mbpp-choice-order.png)
+
+[打分脚本](scripts/probe_mbpp_choices.py)使用独立的 CPU 环境（本次为 Python 3.10.20，FP32，4 线程）。首次运行下载固定版本权重；已缓存时可加 `--offline`。
+
+```bash
+python3.10 -m venv .venv-probe
+source .venv-probe/bin/activate
+python -m pip install torch==2.9.1 transformers==4.57.1
+python scripts/probe_mbpp_choices.py
+```
+
+结果写入 `runs/mbpp-choices.json`。[本次记录](reports/mbpp-choices.json)包含模型版本、汇总和逐题分数。数组内依次为原值放在 A、B 时的分数差 `logit(" A") − logit(" B")`。正值选 A，负值选 B。比较不同环境的结果时留意接近零的分数，计时也随硬件变化。
 
 ## 模型运行
 
@@ -65,7 +90,7 @@ python -m specguard web --backend http --port 7860
 | `oneshot` | 一次生成，作为低成本参照 |
 | `feedback` | 仅基于公开测试执行反馈修复 |
 | `unfiltered` | 从需求生成测试，不做质量审查，按执行反馈修复 |
-| `gated` | 对生成测试先做 AST 结构检查，再由独立会话按需求审查，然后修复 |
+| `gated` | 检查生成测试的结构和公开样例冲突，再由独立会话按需求审查，然后修复 |
 
 每个任务最多 3 次修复、8 次调用、8192 个总输出 tokens，包含测试生成和审查。各方法使用相同的初始提示与 seed，另行记录实际输入/输出 tokens 和耗时。测试生成和审查只读取需求与公开示例，独立于候选实现。当前支持 `assert 函数(字面量参数) == 字面量期望值`，暂不覆盖异常测试和浮点容差断言。
 
@@ -114,7 +139,9 @@ python -m specguard evaluate --results runs/custom/gated-seed42/results.jsonl --
 
 ## 已完成的验证
 
-原始验证日期为 2026-11-11，环境为 macOS arm64、Python 3.9.6，记录见 [validation.json](reports/validation.json)。
+v0.3 通过了 38 项单元测试，并重新跑通四种策略共 8 条离线轨迹。加法案例的错误断言现在由公开样例检查直接拦下。
+
+下表保留初版验证结果。原始验证日期为 2026-11-11，环境为 macOS arm64、Python 3.9.6，记录见 [validation.json](reports/validation.json)。
 
 | 检查 | 实际结果 | 证据 |
 |---|---|---|
@@ -122,9 +149,9 @@ python -m specguard evaluate --results runs/custom/gated-seed42/results.jsonl --
 | 离线 CLI 与事后评估 | 四种策略 × 两个内置任务，共 8 条 replay 轨迹 | [结果数据](reports/offline-smoke/summary/summary.csv) |
 | Web 交互 | 加法和回文案例已在浏览器运行，控制台无错误 | [加法截图](submissions/SX2624010-assets/demo-add.jpg)、[回文截图](submissions/SX2624010-assets/demo-palindrome.jpg) |
 | MBPP 数据准备 | 下载官方 974 条，抽取 validation 90 条 | [manifest](reports/mbpp-dev-manifest.json) |
-| 真实模型、GPU、Docker 集成 | 未运行 | 无真实模型性能结论 |
+| 7B 模型、GPU、Docker 集成 | 未运行 | 无真实模型性能结论 |
 
-replay 的模拟 token 和本机执行时间用于工程检查。真实模型代码通过 Docker 执行，可信本地执行器仅用于内置样例和开发测试；Docker 集成、模型加载及推理资源消耗尚待目标机器验证。
+replay 的模拟 token 和本机执行时间用于工程检查。真实模型代码通过 Docker 执行，可信本地执行器仅用于内置样例和开发测试；Docker 集成、7B 模型加载及推理资源消耗尚待目标机器验证。
 
 ## 文件布局与结果
 

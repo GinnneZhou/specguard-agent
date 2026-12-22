@@ -39,7 +39,7 @@ def extract_code(text):
     return (fenced.group(1) if fenced else text).strip() + "\n"
 
 
-def static_test_check(code, entry_point):
+def _parse_test(code, entry_point):
     """Require a direct call with literal inputs and a literal exact oracle.
 
     This intentionally narrow prototype does not admit exception tests, helper
@@ -49,37 +49,56 @@ def static_test_check(code, entry_point):
     try:
         tree = ast.parse(code)
     except (SyntaxError, ValueError, TypeError):
-        return False, "invalid_python"
+        return None, "invalid_python"
     if len(tree.body) != 1 or not isinstance(tree.body[0], ast.Assert):
-        return False, "require_single_assert"
+        return None, "require_single_assert"
     assertion = tree.body[0]
     comparison = assertion.test
     if (not isinstance(comparison, ast.Compare) or len(comparison.ops) != 1
             or not isinstance(comparison.ops[0], ast.Eq)):
-        return False, "require_exact_equality_assertion"
+        return None, "require_exact_equality_assertion"
     call = comparison.left
     if (not isinstance(call, ast.Call) or not isinstance(call.func, ast.Name)
             or call.func.id != entry_point):
-        return False, "require_direct_entry_point_call"
+        return None, "require_direct_entry_point_call"
     if any(isinstance(argument, ast.Starred) for argument in call.args):
-        return False, "dynamic_arguments"
+        return None, "dynamic_arguments"
     if any(keyword.arg is None for keyword in call.keywords):
-        return False, "dynamic_arguments"
+        return None, "dynamic_arguments"
     try:
         for value in list(call.args) + [keyword.value for keyword in call.keywords]:
             ast.literal_eval(value)
     except (ValueError, TypeError, SyntaxError):
-        return False, "nonliteral_arguments"
+        return None, "nonliteral_arguments"
     try:
         ast.literal_eval(comparison.comparators[0])
     except (ValueError, TypeError, SyntaxError):
-        return False, "nonliteral_expected_value"
+        return None, "nonliteral_expected_value"
     if assertion.msg is not None:
         try:
             ast.literal_eval(assertion.msg)
         except (ValueError, TypeError, SyntaxError):
-            return False, "dynamic_assertion_message"
-    return True, "static_structure_valid"
+            return None, "dynamic_assertion_message"
+    return comparison, "static_structure_valid"
+
+
+def static_test_check(code, entry_point, public_tests=()):
+    """Reject contradictions only for the same literal call as a public example."""
+    comparison, reason = _parse_test(code, entry_point)
+    if comparison is None:
+        return False, reason
+    if public_tests:
+        # Match syntax trees, not Python argument equality (True == 1).
+        # Keep keyword order, and never infer bindings or run a function.
+        call = ast.dump(comparison.left)
+        expected = ast.literal_eval(comparison.comparators[0])
+        for test in public_tests:
+            public, _ = _parse_test(test, entry_point)
+            if public is None or ast.dump(public.left) != call:
+                continue
+            if ast.literal_eval(public.comparators[0]) != expected:
+                return False, "public_expected_conflict"
+    return True, reason
 
 
 class _Calls:
@@ -205,7 +224,7 @@ def _admit_tests(text, task, config, record):
         if config.method == "unfiltered":
             entry.update(accepted=True, reason="unfiltered_control")
             continue
-        valid, reason = static_test_check(code, task.entry_point)
+        valid, reason = static_test_check(code, task.entry_point, task.public_tests)
         entry["reason"] = "pending_spec_review" if valid else reason
     return [(item["index"], item["code"]) for item in record["generated_tests"]
             if item["reason"] == "pending_spec_review"]

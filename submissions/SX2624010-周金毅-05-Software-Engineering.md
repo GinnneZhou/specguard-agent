@@ -1,6 +1,6 @@
 # SpecGuard：规格约束测试与反馈修复助手
 
-**方向 05：智能软件工程 · v0.2 工程实现与 MBPP 断言对照实验**
+**方向 05：智能软件工程 · v0.3 公开样例冲突检查与模型选项顺序实验**
 
 | 学号 | 姓名 | 工作安排 |
 |---|---|---|
@@ -14,7 +14,7 @@
 
 本项目实现了一个 Python 函数开发助手，支持根据需求生成代码、自动编写测试，并依据执行反馈修复代码。研究关注生成测试中的错误断言：在统一推理预算下，增加规格审查是否能够减少误修并提高最终正确率。
 
-我们先用加法和回文两个预设案例验证了代码生成与修复流程。本次从 MBPP 验证集取出 90 条公开断言，单独考察测试审查的第一步。静态检查接受了其中 88 条。对这 88 条断言逐一修改期望值，检查器仍全部接受。把断言改成函数调用与自身比较后，检查器全部拒绝。第 3.3 节给出了对照方法、拒绝原因和复现代码。模型评审和修复效果尚待实测。
+上一版中，我们修改了 MBPP 验证集 88 条公开断言的期望值，单看语法，88 条仍然全部通过。本次在模型评审前增加公开样例冲突检查，拦下了这 88 条矛盾断言。我们又用 Qwen2.5-0.5B 比较原值和改动值，发现即使给出原始样例，交换选项后仍有 85 道题两次都选 A。第 3.4、3.5 节分别给出规则和模型的实验结果。
 
 ### 已实现功能
 
@@ -51,7 +51,7 @@
 
 ### 1.3 门控设计
 
-测试生成器与规格评审器只读取需求和公开示例。静态检查拒绝恒真、自我比较及不受支持的断言形式；规格评审检查期望值是否有需求依据。接受决策独立于候选代码的执行结果，失败的有效测试仍用于反馈修复。
+测试生成器与规格评审器只读取需求和公开示例。静态检查先过滤不支持的断言形式和自比较，再核对同一调用是否与公开样例冲突；剩余测试交给模型按照需求评审。接受决策独立于候选代码的执行结果，失败的有效测试仍用于反馈修复。
 
 规格门控采用启发式判断，仍可能接受错误测试或拒绝有效测试。候选选择优先满足公开测试，并记录回退依据；最终正确率由独立隐藏测试评估。
 
@@ -68,7 +68,7 @@
 | 数据 | 使用方式 | 当前状态 |
 |---|---|---|
 | 内置演示（中文界面） | 加法、回文两个任务；公开测试与隐藏评估分离 | 已跑 8 条策略轨迹 |
-| MBPP train / validation | ID 601–974 开发，511–600 用于验证 | 已检查 90 条公开断言，模型实验待跑 |
+| MBPP train / validation | ID 601–974 开发，511–600 用于验证 | 已检查 90 条公开断言，完成 88 题的 0.5B 二选一实验 |
 | HumanEval+ | 完整 164 个任务作为冻结最终测试；保留英文原提示 | 导出与评估工具已实现，待跑 |
 | SpecGuard-12 | 12 个中文自定义函数任务；与 HumanEval 分开报告 | 模型结果待跑 |
 
@@ -96,11 +96,11 @@ SpecGuard-12 用于自定义任务评估。目前完成了参考实现与测试�
 
 数据来源：[MBPP](https://github.com/google-research/google-research/tree/master/mbpp)、[EvalPlus](https://github.com/evalplus/evalplus)；模型：[Qwen2.5-Coder-7B-Instruct](https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct)。
 
-## 3. 离线回放与 MBPP 断言对照实验
+## 3. 离线回放、断言检查和模型对照实验
 
-第 3.1、3.2 节使用预设响应（`replay-demo-NOT-A-MODEL`）验证程序流程。第 3.3 节直接调用项目的静态检查函数，使用 MBPP 公开样例，未调用模型。
+第 3.1、3.2 节使用预设响应（`replay-demo-NOT-A-MODEL`）验证程序流程。第 3.3、3.4 节对 MBPP 公开样例做静态检查，第 3.5 节在 CPU 上运行 Qwen2.5-0.5B。
 
-验证数据保存在 reports/offline-smoke/evaluated.jsonl。每种策略运行两个内置任务，共 8 条已评估轨迹；35 项单元测试全部通过。环境与检查记录见 reports/validation.json。
+初版回放数据保存在 reports/offline-smoke/evaluated.jsonl。v0.3 的 38 项单元测试全部通过，复跑 8 条离线轨迹后，各策略的成功数和调用次数与初版一致。
 
 | 策略 | 已评估轨迹 | 初始成功数 | 最终成功数 | 预设响应调用数 |
 |---|---:|---:|---:|---:|
@@ -121,13 +121,13 @@ SpecGuard-12 用于自定义任务评估。目前完成了参考实现与测试�
 
 本次两个任务的响应和修复路径均由样例预设。unfiltered 与 gated 最终成功数相同；这组数据仅反映离线流程的执行情况，方法间的性能差异仍需真实模型实验检验。
 
-mock 的 token 为模拟计数，时延主要来自本地进程启动。真实模型的 token 消耗、推理延迟和 GPU 显存尚未测量。
+mock 的 token 为模拟计数，时延主要来自本地进程启动。7B 代码模型的 token 消耗、推理延迟和 GPU 显存尚未测量。
 
-### 3.3 MBPP 公开断言对照实验
+### 3.3 MBPP 公开断言对照实验：只检查结构
 
 如果一条测试写对了函数名和参数，却写错了期望值，静态检查能发现吗？以 MBPP/511 为例，公开样例要求 `find_Min_Sum(12)` 返回 `7`。把 `7` 改成 `8`，两条断言的语法结构相同，检查器都接受。再把右侧换成 `find_Min_Sum(12)`，检查器会拒绝这条自比较断言。
 
-我们从 MBPP validation 的 90 道题（ID 511–600）各取第一条公开测试，直接调用 `static_test_check`。对通过检查的样例，各构造两个变体，保持左侧函数和参数不变。两组变体使用相同的题目，避免把原本就无法解析的样例算作成功拦截。整个过程只解析断言，不运行题目代码，也不读取隐藏测试或参考实现。
+我们从 MBPP validation 的 90 道题（ID 511–600）各取第一条公开测试，调用 `static_test_check` 时暂不传入公开样例。对通过检查的样例，各构造两个变体，保持左侧函数和参数不变。第一组把布尔值取反、整数和浮点数加一、字符串末尾加 `!`、列表和元组末尾加一个 `0`。非空字典换成空字典，空字典换成 `{"x": 1}`。第二组用左侧调用替换期望值。整个过程只解析断言，不运行题目代码，也不读取隐藏测试或参考实现。
 
 | 输入 | 样本数 | 通过静态检查 | 被拒绝 | 通过比例 |
 |---|---:|---:|---:|---:|
@@ -137,58 +137,57 @@ mock 的 token 为模拟计数，时延主要来自本地进程启动。真实�
 
 两条被拒的原始断言分别是 MBPP/533 和 MBPP/596。前者用类型对象 `int` 作参数，后者用 `sys.getsizeof(...)` 计算期望值，均超出了当前只允许字面量的规则。这里用公开样例衡量规则能覆盖的写法。实际运行时，系统只对新生成的测试应用这条规则，原有公开测试仍会执行。
 
-静态检查可以排除这批自比较断言，但无法分辨同样写法下的两个不同答案。下一步会在相同题目和预算下比较 `unfiltered` 与 `gated`，分别统计被接受的测试与参考实现的一致率、修复前后隐藏测试的通过情况和额外调用成本。表中的比例只反映断言通过静态检查的情况，不能据此推断模型解题成功率或误修率。
+结构检查能排除这批自比较断言，但分辨不出两个同样合法的字面量哪个符合题意。
 
-<details>
-<summary>复现 266 次静态检查（Python 3.9.6）</summary>
+### 3.4 用公开样例拦截矛盾断言
 
-使用 [SpecGuard c396a55](https://github.com/GinnneZhou/specguard-agent/tree/c396a556a3ae9e141d80fb6189f4bc89780d3e81) 的项目根目录。以下命令准备验证集，并检查公开输入与[数据清单](https://github.com/GinnneZhou/specguard-agent/blob/c396a556a3ae9e141d80fb6189f4bc89780d3e81/reports/mbpp-dev-manifest.json)中的哈希是否一致。
+在第 3.3 节的例子里，公开测试已经给出 `find_Min_Sum(12) == 7`。如果生成测试对同一个输入要求返回 `8`，让模型再判断一遍既多余，也可能把错误反馈送进修复流程。
+
+我们在 `gated` 里加了一步检查。先解析两条断言，比较等号左侧的函数调用语法树。空格和字符串引号不影响匹配，但不会把 `f(True)` 与 `f(1)`、位置参数与关键字参数视为相同。左侧相同时，按 Python 的相等语义比较右侧字面量。若两者冲突，记录 `public_expected_conflict`，这条测试不进入评审和执行；其余通过结构检查的测试仍需评审。`unfiltered` 保持原来的处理方式。
+
+我们固定第 3.3 节的 266 条输入，逐题比较开启检查前后的判定：
+
+| 断言 | 只查结构，通过数 | 加入公开样例检查，通过数 |
+|---|---:|---:|
+| 原始断言 | 88/90 | 88/90 |
+| 同一调用，替换期望值 | 88/88 | 0/88 |
+| 调用与自身比较 | 0/88 | 0/88 |
+
+只有修改期望值的 88 条判定发生变化。它们的输入都来自公开样例，原答案已知。换成 `find_Min_Sum(13)`，这条规则就无法判断期望值。因此还需统计模型实际生成的测试中，有多少会重复公开输入、多少会产生冲突。
+
+[结构检查记录](https://github.com/GinnneZhou/specguard-agent/blob/main/reports/mbpp-assertion-audit.json) · [公开样例检查记录](https://github.com/GinnneZhou/specguard-agent/blob/main/reports/mbpp-public-audit.json)
+
+### 3.5 交换选项后，模型还能选中原值吗？
+
+把同一批 88 题的公开期望值和改动值分别放在 A、B 两个位置，给 Qwen2.5-0.5B 基座模型看需求、函数调用和两个答案。第二次只交换 A、B 的内容。我们分别在不提供样例和附上原始公开断言的条件下重复实验。后者直接给出了答案，用来检查模型能否稳定选出已知值。
+
+每次取 `Answer:` 后两个候选 token 的分数差 `logit(" A") − logit(" B")`，正值选 A，负值选 B，本次没有平局。每组是 88 题 × 2 种顺序，共 176 次选择。
+
+| 提示条件 | 选中原值次数 | 两次都选原值 | 两次都选改动值 | 两次都选 A | 两次都选 B |
+|---|---:|---:|---:|---:|---:|
+| 只给需求和调用 | 88/176（50.0%） | 1 题 | 1 题 | 85 题 | 1 题 |
+| 再附公开样例 | 89/176（50.6%） | 1 题 | 0 题 | 85 题 | 2 题 |
+
+![同一道题交换选项前后的分数差，横轴为原值在 A，纵轴为原值在 B](SX2624010-assets/mbpp-choice-order.png)
+
+以 MBPP/511 为例，附上公开样例后，把 `7` 放在 A 时分数差为 +0.591，换成 `8` 放在 A 后仍为 +0.319。模型两次都选 A，第二次便选错了。两组中各有 85 题表现出这种倾向。由于 A 始终排在第一，仅凭这组实验无法区分模型偏好字母 A 还是第一个位置。如果只看原值放在 A 的那一轮，两组都会得到 86/88，明显高估了判断的稳定性。
+
+本次在 macOS arm64 上使用 CPU、FP32、4 线程，Python 3.10.20、PyTorch 2.9.1、Transformers 4.57.1。共 352 次前向计算，输入 32,300 tokens，打分耗时 39.11 秒（不含模型加载）。[逐题分数与模型版本](https://github.com/GinnneZhou/specguard-agent/blob/main/reports/mbpp-choices.json)保留了每题的两次分数差。
+
+这项实验只检验基座模型在上述提示下的二选一表现。它没有生成或执行代码，与 7B 指令模型逐条审查测试的任务不同。现有结果还不能说明新规则能减少多少误修。
+
+**复现第 3.3–3.5 节**：在[代码仓库](https://github.com/GinnneZhou/specguard-agent)根目录运行。前 3 行只依赖 Python 标准库。最后一行需先按 [README](https://github.com/GinnneZhou/specguard-agent#mbpp-公开断言对照实验) 安装模型依赖。
 
 ```bash
 python3 scripts/prepare_data.py mbpp --split validation --output data/prepared/mbpp-dev
-python3 - <<'PY'
-import ast, hashlib, json
-from collections import Counter
-from pathlib import Path
-from specguard.datasets import load_tasks
-from specguard.engine import static_test_check
-
-path = Path("data/prepared/mbpp-dev/tasks.jsonl")
-manifest = json.loads(Path("reports/mbpp-dev-manifest.json").read_text())
-assert hashlib.sha256(path.read_bytes()).hexdigest() == manifest["public_sha256"]
-original, changed, repeated = Counter(), Counter(), Counter()
-for task in load_tasks(path):
-    test, = task.public_tests
-    ok, reason = static_test_check(test, task.entry_point)
-    original[reason] += 1
-    if not ok:
-        print(task.task_id, reason)
-        continue
-    expr = ast.parse(test).body[0].test
-    call = ast.unparse(expr.left)
-    value = ast.literal_eval(expr.comparators[0])
-    if type(value) is bool:
-        other = not value
-    elif type(value) in (int, float):
-        other = value + 1
-    elif type(value) is str:
-        other = value + "!"
-    elif type(value) is dict:
-        other = {} if value else {"x": 1}
-    else:  # list or tuple
-        other = value + type(value)([0])
-    assert type(other) is type(value) and other != value
-    changed[static_test_check(f"assert {call} == {other!r}", task.entry_point)[1]] += 1
-    repeated[static_test_check(f"assert {call} == {call}", task.entry_point)[1]] += 1
-print(original, changed, repeated)
-PY
+python3 scripts/audit_mbpp_assertions.py
+python3 scripts/audit_mbpp_assertions.py --check-public
+python3 scripts/probe_mbpp_choices.py
 ```
-
-</details>
 
 ## 4. 演示案例
 
-以下为本地 Web 的 replay 演示。截图中的代码、测试审查和候选轨迹对应 reports/offline-smoke/evaluated.jsonl。
+以下截图来自初版 Web 的 replay 演示。v0.3 中，案例 A 的错误期望值在模型评审前就被公开样例检查拦截，案例 B 的新输入仍交给模型评审。截图中的代码、测试审查和候选轨迹对应 reports/offline-smoke/evaluated.jsonl。
 
 ### 案例 A：加法错误与错误测试
 
@@ -212,7 +211,7 @@ python3 -m specguard smoke --out runs/smoke-new
 python3 -m specguard web --backend replay
 ```
 
-在项目目录执行；输出目录需尚未存在。Web 默认仅在本地提供演示。真实模型实验、Docker 构建和基准命令见 README.md；实验设计见本报告第 1、2 节。每次运行保留代码版本、数据哈希、模型 revision、配置、种子与原始日志。
+在项目目录执行；输出目录需尚未存在。Web 默认仅在本地提供演示。7B 代码模型实验、Docker 构建和基准命令见 README.md；实验设计见本报告第 1、2 节。每次运行保留代码版本、数据哈希、模型 revision、配置、种子与原始日志。
 
 ### 5.2 后续实验
 
@@ -235,3 +234,5 @@ python3 -m specguard web --backend replay
 [5] Chen et al.：[Teaching Large Language Models to Self-Debug](https://arxiv.org/abs/2304.05128)。
 
 [6] Chen et al.：[Revisit Self-Debugging with Self-Generated Tests for Code Generation](https://arxiv.org/abs/2501.12793)。
+
+[7] Qwen 团队：[Qwen2.5-0.5B 基座模型](https://huggingface.co/Qwen/Qwen2.5-0.5B/tree/060db6499f32faf8b98477b0a26969ef7d8b9987)。

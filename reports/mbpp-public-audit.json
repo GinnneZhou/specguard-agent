@@ -1,0 +1,643 @@
+{
+  "public_sha256": "8b0703ec560277c53ca727b190c4f2147a162d1464e0f54ad67a1a20c18b56a4",
+  "counts": {
+    "original": {
+      "static_structure_valid": 88,
+      "nonliteral_arguments": 1,
+      "nonliteral_expected_value": 1
+    },
+    "changed_expected": {
+      "public_expected_conflict": 88
+    },
+    "self_comparison": {
+      "nonliteral_expected_value": 88
+    }
+  },
+  "rows": [
+    {
+      "task_id": "MBPP/511",
+      "original": "static_structure_valid",
+      "expected_type": "int",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/512",
+      "original": "static_structure_valid",
+      "expected_type": "dict",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/513",
+      "original": "static_structure_valid",
+      "expected_type": "list",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/514",
+      "original": "static_structure_valid",
+      "expected_type": "int",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/515",
+      "original": "static_structure_valid",
+      "expected_type": "bool",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/516",
+      "original": "static_structure_valid",
+      "expected_type": "list",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/517",
+      "original": "static_structure_valid",
+      "expected_type": "int",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/518",
+      "original": "static_structure_valid",
+      "expected_type": "int",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/519",
+      "original": "static_structure_valid",
+      "expected_type": "float",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/520",
+      "original": "static_structure_valid",
+      "expected_type": "int",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/521",
+      "original": "static_structure_valid",
+      "expected_type": "bool",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/522",
+      "original": "static_structure_valid",
+      "expected_type": "int",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/523",
+      "original": "static_structure_valid",
+      "expected_type": "list",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/524",
+      "original": "static_structure_valid",
+      "expected_type": "int",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/525",
+      "original": "static_structure_valid",
+      "expected_type": "bool",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/526",
+      "original": "static_structure_valid",
+      "expected_type": "str",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/527",
+      "original": "static_structure_valid",
+      "expected_type": "int",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/528",
+      "original": "static_structure_valid",
+      "expected_type": "tuple",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/529",
+      "original": "static_structure_valid",
+      "expected_type": "int",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/530",
+      "original": "static_structure_valid",
+      "expected_type": "float",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/531",
+      "original": "static_structure_valid",
+      "expected_type": "int",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/532",
+      "original": "static_structure_valid",
+      "expected_type": "bool",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/533",
+      "original": "nonliteral_arguments"
+    },
+    {
+      "task_id": "MBPP/534",
+      "original": "static_structure_valid",
+      "expected_type": "tuple",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/535",
+      "original": "static_structure_valid",
+      "expected_type": "float",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/536",
+      "original": "static_structure_valid",
+      "expected_type": "list",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/537",
+      "original": "static_structure_valid",
+      "expected_type": "str",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/538",
+      "original": "static_structure_valid",
+      "expected_type": "tuple",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/539",
+      "original": "static_structure_valid",
+      "expected_type": "list",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/540",
+      "original": "static_structure_valid",
+      "expected_type": "int",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/541",
+      "original": "static_structure_valid",
+      "expected_type": "bool",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/542",
+      "original": "static_structure_valid",
+      "expected_type": "str",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/543",
+      "original": "static_structure_valid",
+      "expected_type": "int",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/544",
+      "original": "static_structure_valid",
+      "expected_type": "str",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/545",
+      "original": "static_structure_valid",
+      "expected_type": "int",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/546",
+      "original": "static_structure_valid",
+      "expected_type": "int",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/547",
+      "original": "static_structure_valid",
+      "expected_type": "int",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/548",
+      "original": "static_structure_valid",
+      "expected_type": "int",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/549",
+      "original": "static_structure_valid",
+      "expected_type": "int",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/550",
+      "original": "static_structure_valid",
+      "expected_type": "int",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/551",
+      "original": "static_structure_valid",
+      "expected_type": "list",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/552",
+      "original": "static_structure_valid",
+      "expected_type": "str",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/553",
+      "original": "static_structure_valid",
+      "expected_type": "float",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/554",
+      "original": "static_structure_valid",
+      "expected_type": "list",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/555",
+      "original": "static_structure_valid",
+      "expected_type": "int",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/556",
+      "original": "static_structure_valid",
+      "expected_type": "int",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/557",
+      "original": "static_structure_valid",
+      "expected_type": "str",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/558",
+      "original": "static_structure_valid",
+      "expected_type": "int",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/559",
+      "original": "static_structure_valid",
+      "expected_type": "int",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/560",
+      "original": "static_structure_valid",
+      "expected_type": "tuple",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/561",
+      "original": "static_structure_valid",
+      "expected_type": "dict",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/562",
+      "original": "static_structure_valid",
+      "expected_type": "int",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/563",
+      "original": "static_structure_valid",
+      "expected_type": "list",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/564",
+      "original": "static_structure_valid",
+      "expected_type": "int",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/565",
+      "original": "static_structure_valid",
+      "expected_type": "list",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/566",
+      "original": "static_structure_valid",
+      "expected_type": "int",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/567",
+      "original": "static_structure_valid",
+      "expected_type": "bool",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/568",
+      "original": "static_structure_valid",
+      "expected_type": "list",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/569",
+      "original": "static_structure_valid",
+      "expected_type": "list",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/570",
+      "original": "static_structure_valid",
+      "expected_type": "list",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/571",
+      "original": "static_structure_valid",
+      "expected_type": "int",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/572",
+      "original": "static_structure_valid",
+      "expected_type": "list",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/573",
+      "original": "static_structure_valid",
+      "expected_type": "int",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/574",
+      "original": "static_structure_valid",
+      "expected_type": "float",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/575",
+      "original": "static_structure_valid",
+      "expected_type": "int",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/576",
+      "original": "static_structure_valid",
+      "expected_type": "bool",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/577",
+      "original": "static_structure_valid",
+      "expected_type": "int",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/578",
+      "original": "static_structure_valid",
+      "expected_type": "list",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/579",
+      "original": "static_structure_valid",
+      "expected_type": "tuple",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/580",
+      "original": "static_structure_valid",
+      "expected_type": "tuple",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/581",
+      "original": "static_structure_valid",
+      "expected_type": "int",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/582",
+      "original": "static_structure_valid",
+      "expected_type": "bool",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/583",
+      "original": "static_structure_valid",
+      "expected_type": "int",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/584",
+      "original": "static_structure_valid",
+      "expected_type": "str",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/585",
+      "original": "static_structure_valid",
+      "expected_type": "list",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/586",
+      "original": "static_structure_valid",
+      "expected_type": "list",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/587",
+      "original": "static_structure_valid",
+      "expected_type": "tuple",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/588",
+      "original": "static_structure_valid",
+      "expected_type": "int",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/589",
+      "original": "static_structure_valid",
+      "expected_type": "list",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/590",
+      "original": "static_structure_valid",
+      "expected_type": "tuple",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/591",
+      "original": "static_structure_valid",
+      "expected_type": "list",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/592",
+      "original": "static_structure_valid",
+      "expected_type": "int",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/593",
+      "original": "static_structure_valid",
+      "expected_type": "str",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/594",
+      "original": "static_structure_valid",
+      "expected_type": "int",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/595",
+      "original": "static_structure_valid",
+      "expected_type": "int",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/596",
+      "original": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/597",
+      "original": "static_structure_valid",
+      "expected_type": "int",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/598",
+      "original": "static_structure_valid",
+      "expected_type": "bool",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/599",
+      "original": "static_structure_valid",
+      "expected_type": "tuple",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    },
+    {
+      "task_id": "MBPP/600",
+      "original": "static_structure_valid",
+      "expected_type": "bool",
+      "changed_expected": "public_expected_conflict",
+      "self_comparison": "nonliteral_expected_value"
+    }
+  ],
+  "check_public": true
+}

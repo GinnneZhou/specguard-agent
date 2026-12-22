@@ -66,6 +66,43 @@ class EngineTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             parse_json("this is not JSON")
 
+    def test_conflicting_public_example_skips_review_and_execution(self):
+        wrong = "assert add(1,2) == 4"
+        generated = json.dumps({"tests": [wrong]})
+        runner = MappingRunner({INITIAL.strip(): {PUBLIC}})
+        backend = ScriptedBackend([INITIAL, generated])
+        result = solve(self.task, RunConfig(), backend, runner)
+        self.assertEqual(result["generated_tests"][0]["reason"], "public_expected_conflict")
+        self.assertEqual(result["usage"]["calls"], 2)
+        self.assertEqual(runner.requests, [(INITIAL, PUBLIC)])
+        self.assertEqual(result["stop_reason"], "all_available_tests_pass")
+
+        control = solve(self.task, RunConfig(method="unfiltered", max_repairs=0),
+                        ScriptedBackend([INITIAL, generated]), runner)
+        self.assertEqual(control["generated_total"], 1)
+        self.assertIn((INITIAL, wrong), runner.requests)
+
+    def test_public_check_matches_literal_calls_conservatively(self):
+        examples = ["assert f([1]) == helper()", "assert f([True], x='abc') == {'n': 2}"]
+        self.assertEqual(static_test_check('assert f([True],x="abc") == {}', "f", examples),
+                         (False, "public_expected_conflict"))
+        for code in ("assert f([1]) == 0", "assert f([1], x='abc') == {}",
+                     "assert f([True], x='abc') == {'n': 2.0}", "assert f([True], 'abc') == {}"):
+            with self.subTest(code=code):
+                self.assertTrue(static_test_check(code, "f", examples)[0])
+
+    def test_filter_does_not_renumber_tests_or_auto_approve_agreement(self):
+        wrong = "assert add(1, 2) == 9"
+        generated = json.dumps({"tests": [wrong, CORRECT, PUBLIC]})
+        review = json.dumps({"reviews": [
+            {"index": 1, "accept": True, "reason": "sum"},
+            {"index": 2, "accept": False, "reason": "repeats a public example"}]})
+        backend = ScriptedBackend([INITIAL, generated, review])
+        result = solve(self.task, RunConfig(max_repairs=0), backend, MappingRunner())
+        self.assertNotIn(wrong, backend.requests[2]["messages"][-1]["content"])
+        self.assertEqual([t["reason"] for t in result["generated_tests"]],
+                         ["public_expected_conflict", "spec_review_accepted", "spec_review_rejected"])
+
     def test_initial_input_and_seed_identical_for_every_method(self):
         initial_requests = []
         for method in ("oneshot", "feedback", "unfiltered", "gated"):
