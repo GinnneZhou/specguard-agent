@@ -1,0 +1,5 @@
+method,seed,evaluated,initial_pass,final_pass,rescued,regressed,generated,accepted,reference_pass,repair_tasks,repair_calls,calls,prompt_tokens,completion_tokens,mean_duration_s
+oneshot,42,90,63,63,0,0,0,0,0,0,0,90,11780,4646,1.4066
+feedback,42,90,63,62,0,1,0,0,0,24,30,120,21030,6436,2.1624
+unfiltered,42,90,63,64,1,0,540,538,374,58,70,250,79786,43661,14.9835
+gated,42,90,63,64,1,0,540,499,356,55,68,337,114355,58715,17.9792

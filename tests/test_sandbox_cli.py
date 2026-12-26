@@ -6,12 +6,30 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from specguard.cli import run_tasks
+from specguard.cli import ROOT, make_runner, run_tasks
 from specguard.datasets import prepare_demo, read_jsonl
 from specguard.sandbox import DockerRunner, TrustedLocalRunner
 
 
 class RunnerTests(unittest.TestCase):
+    def test_unknown_sandbox_is_rejected(self):
+        with self.assertRaises(ValueError):
+            make_runner({"sandbox": "local"})
+
+    @unittest.skipUnless((ROOT / "runs/wasi/wasmtime").is_file(), "optional WASI runtime")
+    def test_wasi_execution(self):
+        runner = make_runner({"sandbox": "wasi"})
+        with patch.dict("os.environ", {"SPECGUARD_TEST_SECRET": "private"}):
+            result = runner.run("import os, math", "assert math.sqrt(4) == 2\n"
+                                "assert 'SPECGUARD_TEST_SECRET' not in os.environ\n"
+                                f"assert not os.path.exists({str(Path(__file__).resolve())!r})")
+        self.assertTrue(result.passed, result.output)
+        self.assertEqual(runner.run("x = 1", "assert x == 2").status, "failed")
+        self.assertFalse(runner.run("raise SystemExit(0)", "assert False").passed)
+        self.assertEqual(runner.run("print('a'*100000)", "assert True").status, "output_limit")
+        runner.timeout = 0.5
+        self.assertEqual(runner.run("while True: pass", "assert True").status, "timeout")
+
     def test_fixture_requires_explicit_optin(self):
         with self.assertRaises(ValueError):
             TrustedLocalRunner()

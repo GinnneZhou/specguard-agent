@@ -1,4 +1,4 @@
-"""Execute each test in a disposable Docker container.
+"""Process limits, Docker execution and trusted replay.
 
 The local runner is deliberately limited to the bundled deterministic replay.
 It is NOT an isolation boundary for generated or downloaded code.
@@ -26,9 +26,9 @@ def _program(code, test, marker):
             "_print(" + repr(marker) + ")\n")
 
 
-def _bounded_process(command, timeout, limit=32768):
+def _bounded_process(command, timeout, limit=32768, *, stdin=None):
     """Drain output without allowing arbitrary output to exhaust host memory."""
-    process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    process = subprocess.Popen(command, stdin=stdin, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     chunks = []
     overflow = threading.Event()
 
@@ -70,7 +70,7 @@ class DockerRunner:
         self.image, self.timeout = image, timeout
         self.memory, self.cpus = memory, cpus
         if not shutil.which("docker"):
-            raise RuntimeError("Docker is required for real model execution. Build docker/Dockerfile first.")
+            raise RuntimeError("Docker unavailable. Install Docker or configure the WASI sandbox.")
 
     def command(self, directory, name):
         return ["docker", "run", "--rm", "--name", name, "--network", "none",

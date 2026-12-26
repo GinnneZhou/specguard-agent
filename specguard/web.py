@@ -1,4 +1,4 @@
-"""Small dependency-free localhost demo; real model execution always uses Docker."""
+"""Small localhost demo; real model code runs in the configured sandbox."""
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json

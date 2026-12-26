@@ -18,6 +18,7 @@ from .evaluate import evaluate_records
 from .reporting import write_report
 from .sandbox import DockerRunner, TrustedLocalRunner
 from .types import RunConfig
+from .wasi import WasiRunner
 
 METHODS = ("oneshot", "feedback", "unfiltered", "gated")
 ROOT = Path(__file__).resolve().parents[1]
@@ -47,6 +48,11 @@ def make_backend(settings, name="http"):
 def make_runner(settings, is_mock=False):
     if is_mock:
         return TrustedLocalRunner(allow=True)
+    executor = settings.get("sandbox", "docker")
+    if executor == "wasi":
+        return WasiRunner(ROOT / "runs/wasi", timeout=settings.get("sandbox_timeout", 10))
+    if executor != "docker":
+        raise ValueError(f"Unsupported sandbox: {executor}")
     return DockerRunner(image=settings.get("sandbox_image", "specguard-sandbox:py311"),
                         timeout=settings.get("sandbox_timeout", 10))
 
@@ -67,7 +73,7 @@ def _manifest(tasks_path, settings, config, backend):
             "source_git_revision": revision, "python": sys.version, "platform": platform.platform(),
             "source_sha256": digest.hexdigest(),
             "execution_settings": {key: settings.get(key) for key in
-                                   ("sandbox_image", "sandbox_timeout", "base_url", "server_version")},
+                                   ("sandbox", "sandbox_image", "sandbox_timeout", "base_url", "server_version", "vllm")},
             "created_at": datetime.now(timezone.utc).isoformat()}
 
 
@@ -87,6 +93,8 @@ def run_tasks(args):
     out.mkdir(parents=True, exist_ok=True)
     results_file, manifest_file = out / "results.jsonl", out / "run.json"
     manifest = _manifest(args.tasks, settings, config, backend)
+    if settings.get("sandbox") == "wasi":
+        manifest["execution_settings"]["sandbox_image"] = WasiRunner.image
     manifest["selected_task_ids"] = [task.task_id for task in tasks]
     previous = []
     if manifest_file.exists() or results_file.exists():
@@ -166,7 +174,7 @@ def smoke(args):
 def evaluate(args):
     records = read_jsonl(args.results)
     if any(record.get("is_mock") is not False for record in records):
-        raise ValueError("Use the smoke command for trusted replay; this evaluator requires real-model records and Docker")
+        raise ValueError("Use the smoke command for trusted replay; this evaluator requires real-model records")
     runner = make_runner(read_config(args.config))
     evaluated = evaluate_records(records, args.hidden, runner, args.references)
     destination = Path(args.out)
@@ -180,11 +188,19 @@ def evaluate(args):
 
 def doctor(args):
     settings = read_config(args.config)
-    checks = {"python": sys.version.split()[0], "docker_executable": shutil.which("docker"),
+    checks = {"python": sys.version.split()[0], "sandbox": settings.get("sandbox", "docker"),
               "nvidia_smi": shutil.which("nvidia-smi"), "model": settings["model"],
               "endpoint": settings["base_url"], "gpu_test_completed": False}
-    for name, command in (("docker_daemon", ["docker", "info", "--format", "{{.ServerVersion}}"]),
-                          ("gpu", ["nvidia-smi", "--query-gpu=name,memory.total,driver_version", "--format=csv,noheader"])):
+    commands = {"gpu": ["nvidia-smi", "--query-gpu=name,memory.total,memory.free,driver_version", "--format=csv,noheader"]}
+    if checks["sandbox"] == "wasi":
+        try:
+            checks["wasi"] = make_runner(settings).run("x = 1", "assert x == 1").status
+        except (OSError, ValueError) as exc:
+            checks["wasi"] = str(exc)
+    else:
+        checks["docker_executable"] = shutil.which("docker")
+        commands["docker_daemon"] = ["docker", "info", "--format", "{{.ServerVersion}}"]
+    for name, command in commands.items():
         if shutil.which(command[0]):
             try:
                 result = subprocess.run(command, capture_output=True, text=True, timeout=10)
@@ -201,7 +217,7 @@ def main(argv=None):
     p = sub.add_parser("smoke", help="Offline deterministic fixtures; no GPU or dependencies")
     p.add_argument("--out", default="runs/smoke")
     p.set_defaults(func=smoke)
-    p = sub.add_parser("run", help="Generate frozen agent trajectories using a real local model and Docker")
+    p = sub.add_parser("run", help="Run the model and freeze trajectories in the configured sandbox")
     p.add_argument("--tasks", required=True)
     p.add_argument("--out", required=True)
     p.add_argument("--method", choices=METHODS, default="gated")
@@ -210,7 +226,7 @@ def main(argv=None):
     p.add_argument("--limit", type=int)
     p.add_argument("--resume", action="store_true")
     p.set_defaults(func=run_tasks)
-    p = sub.add_parser("evaluate", help="Post-run custom/MBPP held-out evaluation in Docker")
+    p = sub.add_parser("evaluate", help="Post-run custom/MBPP held-out evaluation in the configured sandbox")
     p.add_argument("--results", required=True)
     p.add_argument("--hidden", required=True)
     p.add_argument("--references")

@@ -1,3 +1,6 @@
-# Starter versions, CUDA/driver compatibility must be verified on the actual GPU host.
-# Save pip freeze and nvidia-smi with each real run. Core and replay need no dependencies.
+# MBPP AWQ experiment, Linux x86-64 and Python 3.11.
 vllm==0.8.5.post1
+transformers==4.51.3
+huggingface-hub==0.36.2
+openai==1.109.1
+setuptools==80.10.2

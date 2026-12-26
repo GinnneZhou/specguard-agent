@@ -2,7 +2,7 @@
 
 SpecGuard 是一个 Python 函数开发助手，支持代码生成、测试生成、规格审查、隔离执行和反馈修复。项目比较四种策略，研究在相同推理预算上限下，测试审查对误修率和最终代码正确率的影响。
 
-v0.3 在模型评审前增加了[公开样例冲突检查](#mbpp-公开断言对照实验)，并用 Qwen2.5-0.5B 测量交换答案顺序对判断的影响。7B 模型的代码生成与修复实验尚未开展。
+v0.4 在 MBPP 验证集上完成了 90 题的四组实验。两组使用生成测试的策略通过了同样的 64 道题。规格审查额外过滤了 39 条测试，每题平均增加约 3 秒。[实验报告](submissions/SX2624010-周金毅-05-Software-Engineering.md)第 3.6–3.8 节给出逐题对照、参考实现复查和运行成本，第 4 节展示了修复与误修案例。
 
 ## 快速开始
 
@@ -15,6 +15,23 @@ python -m specguard web --backend replay --port 7860
 ```
 
 打开 <http://127.0.0.1:7860>，选择“加法函数”或“回文判断”，查看初始代码、测试审查和修复结果。`replay` 使用预设响应和模拟 token 计数，无需模型服务。每次 smoke 使用新的输出目录。
+
+## MBPP 代码生成与修复
+
+每题向模型提供第一条测试，剩余两条只用于事后评估。四组使用相同的模型和随机种子 42，分别评估 90 题。测试采纳率按测试条数计算，代码通过率按通过全部隐藏测试的题数计算。
+
+| 策略 | 最终通过 | 通过率 | 救回 / 误修 | 采纳 / 生成测试 | 平均每题耗时 |
+|---|---:|---:|---:|---:|---:|
+| oneshot | 63 / 90 | 70.00% | — | — | 1.41 秒 |
+| feedback | 62 / 90 | 68.89% | 0 / 1 | — | 2.16 秒 |
+| unfiltered | 64 / 90 | 71.11% | 1 / 0 | 538 / 540 | 14.98 秒 |
+| gated | 64 / 90 | 71.11% | 1 / 0 | 499 / 540 | 17.98 秒 |
+
+四组在每道题上的初始代码相同。`feedback` 在 [MBPP/563](submissions/SX2624010-assets/mbpp-563.png) 上为适应公开样例的空格，改坏了两条隐藏测试，误修率为 1/63。两组生成测试策略都救回了 [MBPP/545](submissions/SX2624010-assets/mbpp-545.png)，救回率为 1/27，误修率为 0/63。
+
+两组生成的 540 条测试逐条一致。增加审查后，采纳的测试在参考实现上的通过比例由 374/538（69.52%）升至 356/499（71.34%）。在额外过滤的 39 条测试中，有 18 条能通过参考实现，21 条未通过。
+
+[四组汇总](reports/mbpp-awq-seed42.csv) · [90 题逐题对照](reports/mbpp-awq-seed42-pairs.csv) · [过滤原因分布](submissions/SX2624010-assets/mbpp-filtered.svg)
 
 ## MBPP 公开断言对照实验
 
@@ -59,18 +76,19 @@ python scripts/probe_mbpp_choices.py
 
 ## 模型运行
 
-模型配置为 [Qwen2.5-Coder-7B-Instruct](https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct)，运行环境为 Linux/WSL2、NVIDIA GPU、Python 3.11 和 Docker。`configs/single_24gb.json` 是单卡 24GB 的起始配置，实际显存需求尚待测量。
+MBPP 采用 [Qwen2.5-Coder-7B-Instruct-AWQ](https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct-AWQ)。模型权重使用 4 位 AWQ 量化，计算精度为 FP16。服务和客户端共用 `configs/single_24gb.json`，固定模型版本、8192 个 token 的上下文窗口和单并发。vLLM 使用 eager 模式，显存预算为整卡的 40%。本次在 24 GiB 的 RTX 3090 上每 5 秒采样，推理阶段整卡显存占用最高为 9868 MiB。
+
+运行环境为 Linux、NVIDIA GPU 和 Python 3.11。默认使用 WASI 沙箱。将 [Wasmtime 51.0.0](https://github.com/bytecodealliance/wasmtime/releases/tag/v51.0.0) 中的可执行文件 `wasmtime` 和 [Python 3.11.3 WASI](https://github.com/vmware-archive/webassembly-language-runtimes/releases/download/python/3.11.3%2B20230428-7d1b259/python-3.11.3.wasm) 放到 `runs/wasi/`。每条测试在独立进程中执行，线性内存上限为 256 MiB，不挂载主机目录，不传入主机环境变量，不开放网络。当前支持 Linux x86-64 和 macOS arm64 的运行时。
 
 ```bash
 python3.11 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements-gpu.txt
-docker build -t specguard-sandbox:py311 -f docker/Dockerfile .
 python -m specguard doctor
 bash scripts/start_model.sh
 ```
 
-另开终端，激活同一环境：
+另开终端，激活同一环境并运行 5 道题。
 
 ```bash
 python scripts/prepare_data.py mbpp --split validation --output data/prepared/mbpp-dev
@@ -81,7 +99,7 @@ python -m specguard web --backend http --port 7860
 
 模型服务使用兼容 Chat Completions 的 HTTP 接口，默认连接本机。需要认证时，通过环境变量 `SPECGUARD_API_KEY` 设置密钥。
 
-首次运行先检查 5 个任务的 HTTP/Docker 状态，并保存 `nvidia-smi`、`python -m pip freeze` 和原始日志。默认上下文长度为 8192、单并发、显存利用率 0.85；显存不足时可缩短上下文。各实验条件使用相同的模型和服务配置。`MODEL_PATH` 指定本地模型路径，模型 revision 和 vLLM 版本分别记录到 `model_revision`、`server_version`。
+首次启动自动下载指定版本的权重，之后优先读取缓存。可用 `bash scripts/start_model.sh --download-only` 单独下载，或用 `MODEL_PATH` 指定同一版本的本地 AWQ 目录。四组实验共用模型配置，记录模型版本、vLLM 参数、显存和原始日志。
 
 ## 实验方法
 
@@ -98,13 +116,23 @@ python -m specguard web --backend http --port 7860
 python scripts/run_matrix.py --tasks data/prepared/mbpp-dev/tasks.jsonl --output runs/dev --seeds 42
 ```
 
-对各组分别执行 `specguard evaluate`，随后汇总对应 `evaluated.jsonl`：
+四组生成完成后，在项目根目录分别评估初始实现、最终实现和获准的生成测试，再把四组结果汇总。
 
 ```bash
-python scripts/summarize.py runs/dev/*/evaluated.jsonl --output reports/dev-results
+for method in oneshot feedback unfiltered gated; do
+  group="runs/dev/${method}-seed42"
+  python -m specguard evaluate --results "$group/results.jsonl" \
+    --hidden data/prepared/mbpp-dev/evaluator/hidden.jsonl \
+    --references data/prepared/mbpp-dev/evaluator/references.jsonl \
+    --out "$group/evaluated.jsonl" || break
+done
+python scripts/summarize.py runs/dev/{oneshot,feedback,unfiltered,gated}-seed42/evaluated.jsonl --output runs/dev/summary
+python scripts/compare_mbpp.py runs/dev --seed 42 --output runs/dev/summary
 ```
 
-脚本不自动执行隐藏评估，确保修复轨迹先冻结。中断后同命令加 `--resume`；基础设施失败任务会保存至 `failed_attempts.jsonl` 后重试，最终每任务保留一条结果。变更模型、代码、数据、预算或执行配置时使用新输出目录。
+如果生成中断，给 `run_matrix.py` 加上 `--resume`。变更模型、代码、数据、预算或执行配置时使用新输出目录。
+
+`compare_mbpp.py` 读取四份 `evaluated.jsonl`，检查题号、初始代码、评估文件哈希和生成测试是否可逐题配对。确认审查组采纳的测试是对照组的子集后，才按两组参考实现通过数之差统计被过滤的通过数。脚本只读取日志，不调用模型或执行候选代码。输出包括四组汇总和逐题 CSV，后者的 `*_pass` 用 1 表示两条隐藏测试全部通过，`same_final_code_ug` 用 1 表示两组生成测试策略选中的代码完全相同。
 
 ## HumanEval+ 评估
 
@@ -139,7 +167,7 @@ python -m specguard evaluate --results runs/custom/gated-seed42/results.jsonl --
 
 ## 已完成的验证
 
-v0.3 通过了 38 项单元测试，并重新跑通四种策略共 8 条离线轨迹。加法案例的错误断言现在由公开样例检查直接拦下。
+v0.4 在安装 WASI 运行时的本机通过了 46 项单元测试，覆盖检查点校验、服务配置、沙箱隔离、超时、断点续跑和逐题对照。
 
 下表保留初版验证结果。原始验证日期为 2026-11-11，环境为 macOS arm64、Python 3.9.6，记录见 [validation.json](reports/validation.json)。
 
@@ -149,9 +177,8 @@ v0.3 通过了 38 项单元测试，并重新跑通四种策略共 8 条离线�
 | 离线 CLI 与事后评估 | 四种策略 × 两个内置任务，共 8 条 replay 轨迹 | [结果数据](reports/offline-smoke/summary/summary.csv) |
 | Web 交互 | 加法和回文案例已在浏览器运行，控制台无错误 | [加法截图](submissions/SX2624010-assets/demo-add.jpg)、[回文截图](submissions/SX2624010-assets/demo-palindrome.jpg) |
 | MBPP 数据准备 | 下载官方 974 条，抽取 validation 90 条 | [manifest](reports/mbpp-dev-manifest.json) |
-| 7B 模型、GPU、Docker 集成 | 未运行 | 无真实模型性能结论 |
 
-replay 的模拟 token 和本机执行时间用于工程检查。真实模型代码通过 Docker 执行，可信本地执行器仅用于内置样例和开发测试；Docker 集成、7B 模型加载及推理资源消耗尚待目标机器验证。
+replay 的模拟 token 和本机执行时间用于工程检查。v0.4 的 MBPP 实验在 RTX 3090 上运行 AWQ 模型，使用 WASI 执行生成代码。可信本地执行器仅用于内置样例和开发测试。
 
 ## 文件布局与结果
 
@@ -161,7 +188,7 @@ configs/         单卡24GB起始参数
 scripts/         数据准备、断言检查、模型启动、实验矩阵、EvalPlus、汇总
 tests/           预算、防泄漏、回退、故障恢复和评估检查
 submissions/     Markdown 课程报告与插图
-reports/         测试日志、数据清单和离线评估记录
+reports/         测试日志、数据清单、离线评估记录和 MBPP 实验统计
 data/            自定义任务与数据；下载后的data/prepared默认不进Git
 runs/            每题原始轨迹与评估；默认不进Git
 ```
@@ -170,7 +197,7 @@ runs/            每题原始轨迹与评估；默认不进Git
 
 成员：周金毅（SX2624010）、樊佳佳（BX2616901）、杨余松（SX2616071）。
 
-[项目报告](submissions/SX2624010-周金毅-05-Software-Engineering.md)与插图保存在 `submissions/`。每次提交课程 PR 时，先将对应的代码、复现实验所需的脚本、结果和报告同步到本仓库的 `main`，再从课程仓库的 `main` 新建分支，提交同一版报告和插图。
+[项目报告](submissions/SX2624010-周金毅-05-Software-Engineering.md)与插图保存在 `submissions/`。
 
 ## 参考
 
