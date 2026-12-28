@@ -1,4 +1,4 @@
-# MBPP AWQ experiment, Linux x86-64 and Python 3.11.
+# Qwen 7B AWQ experiments, Linux x86-64 and Python 3.11.
 vllm==0.8.5.post1
 transformers==4.51.3
 huggingface-hub==0.36.2

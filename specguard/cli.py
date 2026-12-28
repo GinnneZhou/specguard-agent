@@ -20,7 +20,9 @@ from .sandbox import DockerRunner, TrustedLocalRunner
 from .types import RunConfig
 from .wasi import WasiRunner
 
+# Keep the original four methods for smoke tests and the MBPP baseline.
 METHODS = ("oneshot", "feedback", "unfiltered", "gated")
+ALL_METHODS = METHODS + ("gated_v2",)
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -220,13 +222,13 @@ def main(argv=None):
     p = sub.add_parser("run", help="Run the model and freeze trajectories in the configured sandbox")
     p.add_argument("--tasks", required=True)
     p.add_argument("--out", required=True)
-    p.add_argument("--method", choices=METHODS, default="gated")
+    p.add_argument("--method", choices=ALL_METHODS, default="gated")
     p.add_argument("--config")
     p.add_argument("--seed", type=int)
     p.add_argument("--limit", type=int)
     p.add_argument("--resume", action="store_true")
     p.set_defaults(func=run_tasks)
-    p = sub.add_parser("evaluate", help="Post-run custom/MBPP held-out evaluation in the configured sandbox")
+    p = sub.add_parser("evaluate", help="Post-run held-out evaluation in the configured sandbox")
     p.add_argument("--results", required=True)
     p.add_argument("--hidden", required=True)
     p.add_argument("--references")

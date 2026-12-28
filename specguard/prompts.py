@@ -37,7 +37,15 @@ def test_messages(task, limit):
     ]
 
 
-def review_messages(task, tests):
+def review_messages(task, tests, *, revised=False):
+    guidance = (
+        "Check each input independently. Derive its expected value from the written "
+        "requirements and public examples before comparing with the assertion. "
+        "Use an entry point name as an identifier, even if its wording is misleading. "
+        "A built-in type can be a valid argument if the task takes a type. "
+        "Give a short input-specific reason stating the derived result or ambiguity. "
+        if revised else ""
+    )
     return [
         {"role": "system", "content": (
             "[REVIEW] Review proposed tests independently against the specification "
@@ -45,7 +53,7 @@ def review_messages(task, tests):
             "Accept a test only when its input is within the specified domain and "
             "its exact expected value is unambiguously entailed. Reject ambiguous "
             "edge cases, arithmetic mistakes, and unspecified assumptions. "
-            "Return JSON only: "
+            + guidance + "Return JSON only: "
             '{"reviews": [{"index": 0, "accept": true, "reason": "derivation from specification"}]}. '
             "Use the supplied test indices. Include a decision and a specific "
             "nonempty reason for every test. Default to rejection when uncertain.")},

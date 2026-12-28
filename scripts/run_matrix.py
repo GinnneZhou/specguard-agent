@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Run the same tasks and budgets for all four methods; stop on infrastructure failures."""
+"""Run the same tasks and budgets for selected methods; stop on infrastructure failures."""
 import argparse
 from pathlib import Path
 import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from specguard.cli import ALL_METHODS, METHODS
 
 
 def main():
@@ -14,8 +16,7 @@ def main():
     p.add_argument("--output", required=True)
     p.add_argument("--config", default="configs/single_24gb.json")
     p.add_argument("--seeds", type=int, nargs="+", default=[42])
-    p.add_argument("--methods", nargs="+", choices=["oneshot", "feedback", "unfiltered", "gated"],
-                   default=["oneshot", "feedback", "unfiltered", "gated"])
+    p.add_argument("--methods", nargs="+", choices=ALL_METHODS, default=METHODS)
     p.add_argument("--limit", type=int)
     p.add_argument("--resume", action="store_true")
     args = p.parse_args()

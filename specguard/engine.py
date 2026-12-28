@@ -39,8 +39,11 @@ def extract_code(text):
     return (fenced.group(1) if fenced else text).strip() + "\n"
 
 
-def _parse_test(code, entry_point):
-    """Require a direct call with literal inputs and a literal exact oracle.
+_TYPE_ARGS = {"bool", "int", "float", "complex", "str", "bytes", "list", "tuple", "set", "dict"}
+
+
+def _parse_test(code, entry_point, *, allow_types=False):
+    """Require literal arguments (optionally built-in types) and a literal expected result.
 
     This intentionally narrow prototype does not admit exception tests, helper
     code, property tests, or floating-point tolerance predicates. It proves the
@@ -67,6 +70,8 @@ def _parse_test(code, entry_point):
         return None, "dynamic_arguments"
     try:
         for value in list(call.args) + [keyword.value for keyword in call.keywords]:
+            if allow_types and isinstance(value, ast.Name) and value.id in _TYPE_ARGS:
+                continue
             ast.literal_eval(value)
     except (ValueError, TypeError, SyntaxError):
         return None, "nonliteral_arguments"
@@ -82,9 +87,9 @@ def _parse_test(code, entry_point):
     return comparison, "static_structure_valid"
 
 
-def static_test_check(code, entry_point, public_tests=()):
+def static_test_check(code, entry_point, public_tests=(), *, revised=False):
     """Reject contradictions only for the same literal call as a public example."""
-    comparison, reason = _parse_test(code, entry_point)
+    comparison, reason = _parse_test(code, entry_point, allow_types=revised)
     if comparison is None:
         return False, reason
     if public_tests:
@@ -92,12 +97,16 @@ def static_test_check(code, entry_point, public_tests=()):
         # Keep keyword order, and never infer bindings or run a function.
         call = ast.dump(comparison.left)
         expected = ast.literal_eval(comparison.comparators[0])
+        repeated = False
         for test in public_tests:
-            public, _ = _parse_test(test, entry_point)
+            public, _ = _parse_test(test, entry_point, allow_types=revised)
             if public is None or ast.dump(public.left) != call:
                 continue
             if ast.literal_eval(public.comparators[0]) != expected:
                 return False, "public_expected_conflict"
+            repeated = True
+        if revised and repeated:
+            return False, "repeated_public_example"
     return True, reason
 
 
@@ -224,7 +233,8 @@ def _admit_tests(text, task, config, record):
         if config.method == "unfiltered":
             entry.update(accepted=True, reason="unfiltered_control")
             continue
-        valid, reason = static_test_check(code, task.entry_point, task.public_tests)
+        valid, reason = static_test_check(code, task.entry_point, task.public_tests,
+                                          revised=config.method == "gated_v2")
         entry["reason"] = "pending_spec_review" if valid else reason
     return [(item["index"], item["code"]) for item in record["generated_tests"]
             if item["reason"] == "pending_spec_review"]
@@ -270,7 +280,7 @@ def solve(task, config, backend, runner):
     from every model message. The selected implementation never loses an
     already-passing public test, even if generated-test agreement increases.
     """
-    if config.method not in {"oneshot", "feedback", "unfiltered", "gated"}:
+    if config.method not in {"oneshot", "feedback", "unfiltered", "gated", "gated_v2"}:
         raise ValueError("unknown method: {}".format(config.method))
     for name in ("max_repairs", "max_calls", "max_output_tokens", "max_generated_tests"):
         if type(getattr(config, name)) is not int or getattr(config, name) < 0:
@@ -294,18 +304,19 @@ def solve(task, config, backend, runner):
     initial = ""
     accepted = []
     try:
-        # This message and seed are identical across the four methods.
+        # This message and seed are identical across all methods.
         initial = extract_code(calls.ask("generate", prompts.generation_messages(task), config.seed))
         record["initial_code"] = initial
-        if config.method in {"unfiltered", "gated"} and config.max_generated_tests > 0:
+        if config.method in {"unfiltered", "gated", "gated_v2"} and config.max_generated_tests > 0:
             generated = calls.ask("tests", prompts.test_messages(task, config.max_generated_tests), config.seed + 1000)
             try:
                 pending = _admit_tests(generated, task, config, record)
             except ValueError as error:
                 record["errors"].append({"stage": "test_parse", "error": str(error)})
                 pending = []
-            if config.method == "gated" and pending:
-                reviewed = calls.ask("review", prompts.review_messages(task, pending), config.seed + 2000)
+            if config.method in {"gated", "gated_v2"} and pending:
+                messages = prompts.review_messages(task, pending, revised=config.method == "gated_v2")
+                reviewed = calls.ask("review", messages, config.seed + 2000)
                 try:
                     _apply_reviews(reviewed, record)
                 except ValueError as error:

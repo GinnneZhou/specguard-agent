@@ -50,6 +50,9 @@ def server_command(cfg, root, port):
         args.extend(["--" + name.replace("_", "-"), str(settings[name])])
     if settings["enforce_eager"]:
         args.append("--enforce-eager")
+    if settings.get("enable_chunked_prefill"):
+        args.extend(["--enable-chunked-prefill", "--max-num-batched-tokens",
+                     str(settings["max_num_batched_tokens"])])
     return args
 
 
@@ -66,6 +69,8 @@ def main():
     if args.download_only:
         return
     command = server_command(cfg, root, port)
+    if cfg["vllm"].get("engine") == "V0":
+        os.environ["VLLM_USE_V1"] = "0"
     print("vLLM:", " ".join(command[3:]), flush=True)
     os.execv(sys.executable, command)
 

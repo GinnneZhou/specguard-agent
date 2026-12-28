@@ -175,7 +175,11 @@ def extract_public_examples(prompt, entry_point):
         names = {node.id for node in ast.walk(expression) if isinstance(node, ast.Name)}
         if entry_point not in names or names - allowed_names:
             continue
-        tests.append("assert (" + source + ") == " + repr(expected))
+        # Keep the expression verbatim, without a trailing doctest comment
+        # that could swallow our closing parenthesis and comparison.
+        code = ast.get_source_segment(source, expression.body)
+        if code:
+            tests.append("assert (" + code + ") == " + repr(expected))
     return list(dict.fromkeys(tests))
 
 

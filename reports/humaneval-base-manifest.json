@@ -1,0 +1,15 @@
+{
+  "dataset": "humaneval-base",
+  "split": "test",
+  "upstream_url": "https://raw.githubusercontent.com/openai/human-eval/master/data/HumanEval.jsonl.gz",
+  "download_sha256": "b796127e635a67f93fb35c04f4cb03cf06f38c8072ee7cee8833d7bee06979ef",
+  "evaluation": "original check(entry_point) under WASI",
+  "prepared_at": "2026-12-26T08:29:49.485794+00:00",
+  "tasks": 164,
+  "public_file": "tasks.jsonl",
+  "tasks_with_public_tests": 69,
+  "tasks_without_public_tests": 95,
+  "evaluator_only": "evaluator/",
+  "schema_version": 1,
+  "public_sha256": "7575d88e79239a4f37a7fde553f1370ef4247380653d21fc925c4b264ed84d48"
+}

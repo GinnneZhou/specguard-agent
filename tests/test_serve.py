@@ -2,9 +2,10 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from specguard.cli import read_config
-from specguard.serve import check_snapshot, server_command
+from specguard.serve import check_snapshot, main, server_command
 
 
 class AwqTest(unittest.TestCase):
@@ -19,6 +20,20 @@ class AwqTest(unittest.TestCase):
         self.assertTrue(cfg["model"].endswith("-AWQ"))
         self.assertEqual(cfg["sandbox"], "wasi")
         self.assertIn("--enforce-eager", command)
+        self.assertNotIn("--enable-chunked-prefill", command)
+
+    def test_v0_launch(self):
+        env = {"VLLM_USE_V1": "1"}
+        with patch("sys.argv", ["serve", "--config", "configs/awq_v0.json"]), \
+                patch("specguard.serve.snapshot", return_value="/models/awq"), \
+                patch("specguard.serve.os.environ", env), patch("os.execv") as run, \
+                patch("builtins.print"):
+            main()
+        self.assertEqual(env["VLLM_USE_V1"], "0")
+        args = run.call_args.args[1]
+        self.assertIn("--enable-chunked-prefill", args)
+        self.assertEqual(args[args.index("--max-num-batched-tokens") + 1], "2048")
+        self.assertEqual(args[args.index("--port") + 1], "18157")
 
     def test_snapshot_rejects_fp16_and_incomplete_download(self):
         with tempfile.TemporaryDirectory() as directory:
